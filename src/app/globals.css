@@ -1,29 +1,5 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #030712;
-    --foreground: #f1f5f9;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-15px); }
-}
+:root{--background:#fff;--foreground:#0f172a;--edenlife-blue:#1267b1;--edenlife-navy:#082e5b}
+@theme inline{--color-background:var(--background);--color-foreground:var(--foreground);--font-sans:var(--font-inter);--font-heading:var(--font-manrope)}
+html{scroll-behavior:smooth;scroll-padding-top:90px}body{background:var(--background);color:var(--foreground);font-family:var(--font-inter),Arial,sans-serif}h1,h2,h3,h4,.font-heading{font-family:var(--font-manrope),Arial,sans-serif}::selection{background:#b9dcf7;color:#082e5b}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

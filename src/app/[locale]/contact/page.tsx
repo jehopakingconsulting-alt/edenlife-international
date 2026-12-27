@@ -101,10 +101,9 @@ export default function ContactPage() {
                 <div className="flex items-start gap-3">
                   <Phone className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-medium">Canada</p>
-                    <p className="text-sm text-gray-500">{t("phone_ca")}</p>
-                    <p className="text-sm font-medium mt-1">Haïti</p>
-                    <p className="text-sm text-gray-500">{t("phone_ht")}</p>
+                    <p className="text-sm font-medium">EDENLIFE International</p>
+                    <p className="text-sm text-gray-500"><a href="tel:+15149706528">+1 514-970-6528</a></p>
+                    <p className="text-sm text-gray-500"><a href="tel:+15149497884">+1 514-949-7884</a></p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">

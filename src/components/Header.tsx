@@ -1,149 +1,15 @@
 "use client";
-
-import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { useParams } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Image from "next/image";
 import { Menu, X, User } from "lucide-react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useAuth } from "./AuthProvider";
-
-export function Header() {
-  const t = useTranslations("nav");
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const { user, profile } = useAuth();
-  const initials = profile
-    ? `${(profile.first_name as string)?.[0] || ""}${(profile.last_name as string)?.[0] || ""}`.toUpperCase()
-    : user?.email?.[0]?.toUpperCase() || "";
-
-  const links = [
-    { href: "/", label: t("home"), isRoute: true },
-    { href: "/projects", label: t("projects"), isRoute: true },
-    { href: "/blog", label: t("blog"), isRoute: true },
-    { href: "/events", label: t("events"), isRoute: true },
-    { href: "/gallery", label: t("gallery"), isRoute: true },
-    { href: "/contact", label: t("contact"), isRoute: true },
-  ];
-
-  return (
-    <header className="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image
-              src="/logo-edenlife.png"
-              alt="EDENLIFE International"
-              width={180}
-              height={54}
-              priority
-              className="h-12 w-auto"
-            />
-          </Link>
-
-          {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-6">
-            {links.map((link) =>
-              link.isRoute ? (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-colors"
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-colors"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
-          </nav>
-
-          {/* Actions */}
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            {user ? (
-              <Link
-                href="/dashboard"
-                className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600"
-              >
-                <div className="h-8 w-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
-                  {initials || <User className="h-4 w-4" />}
-                </div>
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="hidden sm:inline-flex text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600"
-              >
-                {t("login")}
-              </Link>
-            )}
-            <Link
-              href="/donate"
-              className="hidden sm:inline-flex rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
-            >
-              {t("donate")}
-            </Link>
-            <button
-              onClick={() => setOpen(!open)}
-              className="lg:hidden p-2 text-gray-600 dark:text-gray-300"
-            >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile nav */}
-        {open && (
-          <nav className="lg:hidden pb-4 border-t border-gray-100 dark:border-gray-800 pt-4 space-y-2">
-            {links.map((link) =>
-              link.isRoute ? (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900"
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
-            <div className="flex gap-3 pt-2 px-3">
-              {user ? (
-                <Link href="/dashboard" className="text-sm font-medium text-blue-600">
-                  Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link href="/login" className="text-sm font-medium text-blue-600">
-                    {t("login")}
-                  </Link>
-                  <Link href="/register" className="text-sm font-medium text-blue-600">
-                    {t("register")}
-                  </Link>
-                </>
-              )}
-            </div>
-          </nav>
-        )}
-      </div>
-    </header>
-  );
+export function Header(){
+ const t=useTranslations("nav"), locale=useLocale(); const [open,setOpen]=useState(false); const {user,profile}=useAuth();
+ const labels=locale==="en"?["Mission","Fields","Projects","Archives","Media","Partnerships"]:locale==="es"?["Misión","Áreas","Proyectos","Archivos","Medios","Alianzas"]:["Mission","Domaines","Projets","Archives","Médias","Partenariats"];
+ const links=[["/#mission",labels[0]],["/#domains",labels[1]],["/#projects",labels[2]],["/#archives",labels[3]],["/#media",labels[4]],["/#partnerships",labels[5]]];
+ const initials=profile?`${(profile.first_name as string)?.[0]||""}${(profile.last_name as string)?.[0]||""}`.toUpperCase():user?.email?.[0]?.toUpperCase()||"";
+ return <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl"><div className="mx-auto max-w-7xl px-5"><div className="flex h-[76px] items-center justify-between gap-4"><Link href="/" className="shrink-0 rounded-lg bg-white py-1"><Image src="/logo-edenlife.png" alt="EDENLIFE International" width={205} height={64} priority className="h-14 w-auto object-contain"/></Link><nav className="hidden items-center gap-5 xl:flex">{links.map(([href,label])=><Link key={label} href={href} className="text-[13px] font-bold text-slate-600 hover:text-[#1267b1]">{label}</Link>)}</nav><div className="flex items-center gap-3"><LanguageSwitcher/>{user?<Link href="/dashboard" className="hidden items-center text-sm font-semibold text-slate-600 sm:inline-flex"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1267b1] text-xs font-bold text-white">{initials||<User size={16}/>}</span></Link>:<Link href="/login" className="hidden text-sm font-semibold text-slate-600 sm:inline-flex">{t("login")}</Link>}<Link href="/donate" className="hidden rounded-full bg-[#1267b1] px-5 py-2.5 text-sm font-bold text-white sm:inline-flex">{t("donate")}</Link><button onClick={()=>setOpen(!open)} className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 xl:hidden" aria-label="Toggle menu">{open?<X size={21}/>:<Menu size={21}/>}</button></div></div>{open&&<nav className="space-y-1 border-t border-slate-100 py-4 xl:hidden">{links.map(([href,label])=><Link key={label} href={href} onClick={()=>setOpen(false)} className="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-sky-50">{label}</Link>)}</nav>}</div></header>;
 }
