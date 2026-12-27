@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { ArrowRight, ArrowUp, BookOpen, Building2, CheckCircle2, ChevronLeft, ChevronRight, GraduationCap, HeartPulse, Leaf, Pause, Play, Send, ShieldCheck, Sparkles, Users, Video, X, BriefcaseBusiness, Image as ImageIcon, FolderOpen, Globe2 } from "lucide-react";
 
 const content = {
