@@ -82,9 +82,11 @@ export async function updateProfile(
   updates: Record<string, unknown>
 ) {
   const supabase = createClient();
+  const editable = ["first_name", "last_name", "phone", "city", "country", "avatar_url", "bio", "locale"] as const;
+  const safeUpdates = Object.fromEntries(editable.filter((key) => Object.prototype.hasOwnProperty.call(updates, key)).map((key) => [key, updates[key]]));
   const { data, error } = await supabase
     .from("profiles")
-    .update({ ...updates, updated_at: new Date().toISOString() })
+    .update(safeUpdates)
     .eq("id", userId)
     .select()
     .single();
