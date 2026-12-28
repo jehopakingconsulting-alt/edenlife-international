@@ -1,202 +1,110 @@
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import {
-  FolderOpen,
-  MapPin,
-  Users,
-  Clock,
-  ArrowRight,
-  Target,
-  CheckCircle2,
-  Timer,
-} from "lucide-react";
+import { getLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { GraduationCap, HeartPulse, BriefcaseBusiness, Building2, Users, Leaf, ArrowRight, ClipboardList } from "lucide-react";
 
-const PROJECTS = [
-  {
-    id: 1,
-    title: "Éducation pour Tous — Haïti",
-    desc: "Construction et équipement de 5 écoles dans les zones rurales d'Haïti pour garantir l'accès à l'éducation primaire.",
-    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600&q=80",
-    location: "Haïti",
-    beneficiaries: "2,500",
-    duration: "2024-2026",
-    goal: 150000,
-    raised: 112500,
-    status: "active",
+const copy = {
+  fr: {
+    eyebrow: "PROGRAMMES & INITIATIVES",
+    title: "Des projets construits avec les communautés.",
+    body: "EDENLIFE reçoit, étudie et accompagne des propositions concordant avec sa mission et ses domaines d’intervention. Chaque initiative fait l’objet d’une analyse de pertinence, de faisabilité, de gouvernance et d’impact avant toute annonce d’engagement.",
+    note: "Cette page présente les axes de développement et les catégories de projets recherchées. Les fiches de projets actifs, budgets, bénéficiaires et résultats seront publiés uniquement après validation documentaire.",
+    areas: [
+      ["Éducation & savoir", "Accès à l’éducation, bibliothèques, ressources pédagogiques, bourses et innovation éducative."],
+      ["Santé & bien-être", "Prévention, sensibilisation, santé communautaire et partenariats avec des professionnels qualifiés."],
+      ["Formation professionnelle", "Compétences pratiques, employabilité, entrepreneuriat et apprentissage continu."],
+      ["Développement économique", "Initiatives locales, chaînes de valeur, inclusion économique et autonomie financière."],
+      ["Culture & cohésion sociale", "Jeunesse, patrimoine, leadership, créativité et dialogue interculturel."],
+      ["Environnement & résilience", "Agriculture durable, protection environnementale, énergie et résilience communautaire."]
+    ],
+    processTitle: "Comment proposer un projet",
+    steps: ["Présenter le besoin et la communauté concernée", "Décrire les objectifs, activités et résultats attendus", "Fournir un budget prévisionnel et un calendrier", "Préciser les partenaires, responsables et mécanismes de suivi", "Soumettre le dossier pour analyse et diligence raisonnable"],
+    cta: "Soumettre une proposition",
+    contact: "Contacter EDENLIFE"
   },
-  {
-    id: 2,
-    title: "Cliniques Mobiles Santé",
-    desc: "Déploiement de cliniques mobiles dans 15 communautés pour améliorer l'accès aux soins de santé de base.",
-    image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&q=80",
-    location: "Haïti, Canada",
-    beneficiaries: "4,000",
-    duration: "2025-2027",
-    goal: 200000,
-    raised: 85000,
-    status: "active",
+  en: {
+    eyebrow: "PROGRAMMES & INITIATIVES",
+    title: "Projects built with communities.",
+    body: "EDENLIFE receives, reviews and supports proposals aligned with its mission and areas of work. Each initiative is assessed for relevance, feasibility, governance and impact before any commitment is announced.",
+    note: "This page presents development priorities and project categories sought. Active project profiles, budgets, beneficiaries and results will be published only after documentary verification.",
+    areas: [
+      ["Education & knowledge", "Access to education, libraries, learning resources, scholarships and educational innovation."],
+      ["Health & well-being", "Prevention, awareness, community health and partnerships with qualified professionals."],
+      ["Professional training", "Practical skills, employability, entrepreneurship and lifelong learning."],
+      ["Economic development", "Local initiatives, value chains, economic inclusion and financial autonomy."],
+      ["Culture & social cohesion", "Youth, heritage, leadership, creativity and intercultural dialogue."],
+      ["Environment & resilience", "Sustainable agriculture, environmental protection, energy and community resilience."]
+    ],
+    processTitle: "How to submit a project",
+    steps: ["Describe the need and the community concerned", "Set out objectives, activities and expected outcomes", "Provide a preliminary budget and timeline", "Identify partners, leads and monitoring arrangements", "Submit the proposal for review and due diligence"],
+    cta: "Submit a proposal",
+    contact: "Contact EDENLIFE"
   },
-  {
-    id: 3,
-    title: "Formation Entrepreneuriat Féminin",
-    desc: "Programme de formation en entrepreneuriat pour 300 femmes, incluant mentorat et microfinancement.",
-    image: "https://images.unsplash.com/photo-1594608661623-aa0bd3a69d98?w=600&q=80",
-    location: "Montréal, Port-au-Prince",
-    beneficiaries: "300",
-    duration: "2025-2026",
-    goal: 80000,
-    raised: 80000,
-    status: "completed",
-  },
-  {
-    id: 4,
-    title: "Agriculture Durable & Sécurité Alimentaire",
-    desc: "Mise en place de fermes communautaires et formation en techniques agricoles modernes pour assurer la sécurité alimentaire.",
-    image: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=600&q=80",
-    location: "Haïti",
-    beneficiaries: "1,200",
-    duration: "2024-2026",
-    goal: 120000,
-    raised: 95000,
-    status: "active",
-  },
-  {
-    id: 5,
-    title: "Bibliothèques Numériques",
-    desc: "Installation de centres numériques avec accès internet et ressources éducatives dans 10 communautés.",
-    image: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600&q=80",
-    location: "Haïti, USA",
-    beneficiaries: "5,000",
-    duration: "2023-2025",
-    goal: 100000,
-    raised: 100000,
-    status: "completed",
-  },
-  {
-    id: 6,
-    title: "Programme Sport & Jeunesse",
-    desc: "Organisation d'activités sportives et culturelles pour la jeunesse, favorisant l'inclusion sociale et le leadership.",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80",
-    location: "Montréal, Miami",
-    beneficiaries: "800",
-    duration: "2026-2027",
-    goal: 60000,
-    raised: 15000,
-    status: "active",
-  },
-];
+  es: {
+    eyebrow: "PROGRAMAS E INICIATIVAS",
+    title: "Proyectos construidos con las comunidades.",
+    body: "EDENLIFE recibe, estudia y acompaña propuestas alineadas con su misión y sus áreas de intervención. Cada iniciativa se evalúa en cuanto a pertinencia, viabilidad, gobernanza e impacto antes de anunciar cualquier compromiso.",
+    note: "Esta página presenta las prioridades de desarrollo y las categorías de proyectos buscadas. Los proyectos activos, presupuestos, beneficiarios y resultados se publicarán únicamente después de su verificación documental.",
+    areas: [
+      ["Educación y conocimiento", "Acceso a la educación, bibliotecas, recursos pedagógicos, becas e innovación educativa."],
+      ["Salud y bienestar", "Prevención, sensibilización, salud comunitaria y alianzas con profesionales cualificados."],
+      ["Formación profesional", "Competencias prácticas, empleabilidad, emprendimiento y aprendizaje continuo."],
+      ["Desarrollo económico", "Iniciativas locales, cadenas de valor, inclusión económica y autonomía financiera."],
+      ["Cultura y cohesión social", "Juventud, patrimonio, liderazgo, creatividad y diálogo intercultural."],
+      ["Medio ambiente y resiliencia", "Agricultura sostenible, protección ambiental, energía y resiliencia comunitaria."]
+    ],
+    processTitle: "Cómo presentar un proyecto",
+    steps: ["Describir la necesidad y la comunidad beneficiaria", "Definir objetivos, actividades y resultados esperados", "Presentar un presupuesto preliminar y calendario", "Identificar socios, responsables y mecanismos de seguimiento", "Enviar la propuesta para análisis y diligencia debida"],
+    cta: "Presentar una propuesta",
+    contact: "Contactar con EDENLIFE"
+  }
+} as const;
 
-export default function ProjectsPage() {
-  const t = useTranslations("projects");
+const icons = [GraduationCap, HeartPulse, BriefcaseBusiness, Building2, Users, Leaf];
+
+export default async function ProjectsPage() {
+  const locale = await getLocale();
+  const t = copy[locale as keyof typeof copy] ?? copy.fr;
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-950 py-12">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 mb-4">
-            <FolderOpen className="h-7 w-7" />
+    <main className="bg-white">
+      <section className="bg-[linear-gradient(120deg,#062b58,#1267b1)] px-6 py-20 text-white">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-200">{t.eyebrow}</p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1>
+          <p className="mt-7 max-w-3xl text-lg leading-8 text-blue-50">{t.body}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/contact" className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.cta}<ArrowRight className="ml-2 inline" size={16}/></Link>
+            <Link href="/contact" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-bold text-white">{t.contact}</Link>
           </div>
-          <h1 className="text-3xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
-            {t("subtitle")}
-          </p>
         </div>
-
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {PROJECTS.map((project) => {
-            const pct = Math.round((project.raised / project.goal) * 100);
-            return (
-              <div
-                key={project.id}
-                className="group rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-lg transition-shadow"
-              >
-                <div className="relative h-48 overflow-hidden">
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span
-                    className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold ${
-                      project.status === "active"
-                        ? "bg-green-500 text-white"
-                        : "bg-gray-700 text-white"
-                    }`}
-                  >
-                    {project.status === "active"
-                      ? t("status_active")
-                      : t("status_completed")}
-                  </span>
-                </div>
-
-                <div className="p-5">
-                  <h3 className="text-lg font-semibold mb-2">{project.title}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-4">
-                    {project.desc}
-                  </p>
-
-                  <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-blue-500" />
-                      {project.location}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4 shrink-0 text-blue-500" />
-                      {project.beneficiaries} {t("beneficiaries")}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 shrink-0 text-blue-500" />
-                      {project.duration}
-                    </div>
-                  </div>
-
-                  {/* Progress */}
-                  <div className="mb-4">
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="font-semibold text-green-600">
-                        ${project.raised.toLocaleString()}
-                      </span>
-                      <span className="text-gray-400">
-                        {t("goal")}: ${project.goal.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-gray-200 dark:bg-gray-800">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          pct >= 100 ? "bg-green-500" : "bg-blue-600"
-                        }`}
-                        style={{ width: `${Math.min(pct, 100)}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-gray-400 mt-1">{pct}%</p>
-                  </div>
-
-                  <button className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 text-white px-4 py-2.5 text-sm font-semibold hover:bg-blue-700 transition-colors">
-                    {t("learn_more")}
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            );
+      </section>
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {t.areas.map(([title, desc], index) => {
+            const Icon = icons[index];
+            return <article key={title} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-[#1267b1]"><Icon size={25}/></div>
+              <h2 className="mt-5 text-xl font-bold text-[#082e5b]">{title}</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{desc}</p>
+            </article>;
           })}
         </div>
-
-        {/* Call for Projects */}
-        <div className="mt-16 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 p-10 text-center text-white">
-          <Target className="mx-auto h-10 w-10 mb-4" />
-          <h2 className="text-2xl font-bold">{t("call_title")}</h2>
-          <p className="mt-2 text-blue-100 max-w-lg mx-auto">
-            {t("call_subtitle")}
-          </p>
-          <button className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-blue-700 shadow-lg hover:bg-blue-50 transition-colors">
-            {t("apply")}
-            <ArrowRight className="h-4 w-4" />
-          </button>
+        <div className="mt-10 flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sm leading-7 text-sky-950">
+          <ClipboardList className="mt-1 shrink-0" size={22}/>
+          <p>{t.note}</p>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className="bg-slate-50 px-6 py-16">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-extrabold text-[#082e5b]">{t.processTitle}</h2>
+          <ol className="mt-8 grid gap-3">
+            {t.steps.map((step, index) => <li key={step} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f3fc] font-extrabold text-[#1267b1]">0{index+1}</span>
+              <span className="font-medium text-slate-700">{step}</span>
+            </li>)}
+          </ol>
+        </div>
+      </section>
+    </main>
   );
 }
