@@ -58,7 +58,7 @@ archivesTitle:"Archivos institucionales y memoria viva",archivesText:"Preservar 
 } as const;
 
 const icons=[GraduationCap,HeartPulse,BriefcaseBusiness,Building2,Users,Leaf];
-const photos=["photo-1509062522246-3755977927d7","photo-1576091160399-112ba8d25d1d","photo-1523240795612-9a054b0db644","photo-1460925895917-afdas","photo-1529156069898-49953e39b3ac","photo-1470071459604-3b5ec3a7fe05"];
+const photos=["photo-1509062522246-3755977927d7","photo-1576091160399-112ba8d25d1d","photo-1523240795612-9a054b0db644","photo-1556761175-b413da4baf72","photo-1529156069898-49953e39b3ac","photo-1470071459604-3b5ec3a7fe05"];
 type ChatMessage = { role: "eli" | "visitor"; text: string };
 
 export default function GlobalHomeV2(){
