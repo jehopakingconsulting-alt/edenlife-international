@@ -209,7 +209,7 @@ CREATE POLICY "Public read" ON public.projects FOR SELECT USING (true);
 CREATE POLICY "Public read" ON public.courses FOR SELECT USING (published = true);
 CREATE POLICY "Public read" ON public.polls FOR SELECT USING (true);
 CREATE POLICY "Public read" ON public.gallery FOR SELECT USING (true);
-CREATE POLICY "Public read profiles" ON public.profiles FOR SELECT USING (true);
+CREATE POLICY "Users read own profile" ON public.profiles FOR SELECT TO authenticated USING (auth.uid() = id);
 
 -- User can read/update their own profile
 CREATE POLICY "Users update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
