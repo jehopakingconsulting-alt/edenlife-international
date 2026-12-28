@@ -1,173 +1,114 @@
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Clock,
-  Send,
-  Building2,
-  Handshake,
-  ArrowRight,
-  Globe,
-} from "lucide-react";
+"use client";
 
-const PARTNERS = [
-  { name: "ASPAG", desc: "Association de solidarité" },
-  { name: "ECC", desc: "Éditions Cri du Coeur" },
-  { name: "CGM", desc: "Centre de Gestion Moderne" },
-  { name: "AIDP", desc: "Agence de développement" },
-  { name: "Live to Share", desc: "Vivre pour partager" },
-  { name: "Diaspora Global Media", desc: "Média diaspora" },
-];
+import { useState, type FormEvent } from "react";
+import { useTranslations, useLocale } from "next-intl";
+import { Mail, Phone, MapPin, Send, Building2, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function ContactPage() {
   const t = useTranslations("contact");
+  const locale = useLocale();
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ first_name: "", last_name: "", email: "", phone: "", subject: "", message: "", website: "" });
+
+  const messages = {
+    fr: { success: "Votre message a été transmis. Notre équipe pourra le traiter après activation du service de réception.", error: "Le message n’a pas pu être transmis. Veuillez réessayer ou nous contacter par téléphone ou par courriel.", sending: "Envoi en cours…" },
+    en: { success: "Your message has been submitted. Our team can process it once the receiving service is active.", error: "Your message could not be submitted. Please try again or contact us by phone or email.", sending: "Sending…" },
+    es: { success: "Su mensaje ha sido enviado. Nuestro equipo podrá procesarlo cuando el servicio de recepción esté activo.", error: "No se pudo enviar su mensaje. Inténtelo de nuevo o contáctenos por teléfono o correo electrónico.", sending: "Enviando…" },
+  } as const;
+  const copy = messages[locale as keyof typeof messages] ?? messages.fr;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setStatus("idle");
+    setError("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || copy.error);
+      setStatus("success");
+      setForm({ first_name: "", last_name: "", email: "", phone: "", subject: "", message: "", website: "" });
+    } catch (err) {
+      setStatus("error");
+      setError(err instanceof Error ? err.message : copy.error);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const fieldClass = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-950 py-12">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 mb-4">
-            <Mail className="h-7 w-7" />
-          </div>
-          <h1 className="text-3xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
-            {t("subtitle")}
-          </p>
-        </div>
+    <main className="min-h-[70vh] bg-slate-50 px-6 py-16">
+      <div className="mx-auto max-w-6xl">
+        <header className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700"><Mail size={27}/></div>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[.2em] text-blue-700">EDENLIFE INTERNATIONAL</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[#082e5b]">{t("title")}</h1>
+          <p className="mt-4 text-base leading-7 text-slate-600">{t("subtitle")}</p>
+        </header>
 
-        <div className="grid lg:grid-cols-5 gap-8 mb-16">
-          {/* Contact Form */}
-          <div className="lg:col-span-3 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-8">
-            <form className="space-y-5">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">{t("first_name")}</label>
-                  <input type="text" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">{t("last_name")}</label>
-                  <input type="text" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_.8fr]">
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-xl font-bold text-slate-900">{t("send")}</h2>
+            <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-semibold text-slate-700">{t("first_name")} *
+                  <input required maxLength={80} autoComplete="given-name" value={form.first_name} onChange={e=>setForm({...form,first_name:e.target.value})} className={fieldClass+" mt-2"}/>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700">{t("last_name")} *
+                  <input required maxLength={80} autoComplete="family-name" value={form.last_name} onChange={e=>setForm({...form,last_name:e.target.value})} className={fieldClass+" mt-2"}/>
+                </label>
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">{t("email")}</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input type="email" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">{t("phone")}</label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input type="tel" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                  </div>
-                </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-semibold text-slate-700">{t("email")} *
+                  <input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className={fieldClass+" mt-2"}/>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700">{t("phone")}
+                  <input type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className={fieldClass+" mt-2"}/>
+                </label>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("subject")}</label>
-                <input type="text" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+              <label className="block text-sm font-semibold text-slate-700">{t("subject")}
+                <input maxLength={160} value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})} className={fieldClass+" mt-2"}/>
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">{t("message")} *
+                <textarea required minLength={10} maxLength={5000} rows={6} value={form.message} onChange={e=>setForm({...form,message:e.target.value})} className={fieldClass+" mt-2 resize-y"}/>
+              </label>
+              <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                <label>Leave this field empty<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></label>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("message")}</label>
-                <textarea rows={5} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition resize-none" />
-              </div>
-              <button type="submit" className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
-                <Send className="h-4 w-4" />
-                {t("send")}
+              {status === "success" && <p role="status" className="flex items-start gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-800"><CheckCircle2 size={19} className="shrink-0"/>{copy.success}</p>}
+              {status === "error" && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800"><AlertCircle size={19} className="shrink-0"/>{error || copy.error}</p>}
+              <button disabled={submitting} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1267b1] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0a4d8e] disabled:cursor-not-allowed disabled:opacity-60">
+                {submitting ? <Loader2 className="animate-spin" size={18}/> : <Send size={17}/>}
+                {submitting ? copy.sending : t("send")}
               </button>
             </form>
-          </div>
+          </section>
 
-          {/* Contact Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6">
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-blue-600" />
-                {t("info")}
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">{t("address")}</p>
-                    <p className="text-sm text-gray-500">{t("address_value")}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">EDENLIFE International</p>
-                    <p className="text-sm text-gray-500"><a href="tel:+15149706528">+1 514-970-6528</a></p>
-                    <p className="text-sm text-gray-500"><a href="tel:+15149497884">+1 514-949-7884</a></p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">{t("email")}</p>
-                    <p className="text-sm text-gray-500">{t("email_value")}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium">{t("hours")}</p>
-                    <p className="text-sm text-gray-500">{t("hours_value")}</p>
-                  </div>
-                </div>
+          <aside className="space-y-5">
+            <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900"><Building2 className="text-blue-700" size={22}/>{t("info")}</h2>
+              <div className="mt-6 space-y-6">
+                <div className="flex gap-3"><MapPin className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("address")}</p><p className="mt-1 text-sm leading-6 text-slate-600">{t("address_value")}</p></div></div>
+                <div className="flex gap-3"><Phone className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">EDENLIFE International</p><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149706528">+1 514-970-6528</a><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149497884">+1 514-949-7884</a></div></div>
+                <div className="flex gap-3"><Mail className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("email")}</p><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="mailto:contact@edenlifeintl.org">contact@edenlifeintl.org</a></div></div>
               </div>
-            </div>
-
-            {/* Map placeholder */}
-            <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 h-48">
-              <Image
-                src="https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?w=600&q=80"
-                alt="Montréal"
-                width={600}
-                height={300}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Partners Section */}
-        <div className="mb-12">
-          <div className="text-center mb-10">
-            <span className="text-sm font-semibold uppercase tracking-widest text-blue-600">
-              {t("partners_title")}
-            </span>
-            <h2 className="mt-3 text-2xl font-bold">{t("partners_subtitle")}</h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {PARTNERS.map((p) => (
-              <div key={p.name} className="rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-5 text-center hover:shadow-lg transition-shadow">
-                <div className="mx-auto h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-lg font-bold text-blue-600 mb-3">
-                  {p.name[0]}
-                </div>
-                <p className="text-sm font-semibold">{p.name}</p>
-                <p className="text-xs text-gray-500 mt-1">{p.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Become Partner CTA */}
-        <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 p-10 text-center text-white">
-          <Handshake className="mx-auto h-10 w-10 mb-4" />
-          <h2 className="text-2xl font-bold">{t("become_partner")}</h2>
-          <p className="mt-2 text-blue-100 max-w-lg mx-auto">{t("partner_desc")}</p>
-          <a href="/register" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-blue-700 shadow-lg hover:bg-blue-50 transition-colors">
-            {t("become_partner")}
-            <ArrowRight className="h-4 w-4" />
-          </a>
+            </section>
+            <section className="rounded-3xl bg-[#082e5b] p-7 text-white">
+              <p className="text-xs font-bold uppercase tracking-[.18em] text-sky-200">EDENLIFE</p>
+              <h2 className="mt-3 text-2xl font-extrabold">Modernité · Créativité · Productivité</h2>
+              <p className="mt-3 text-sm leading-7 text-blue-100">Amener des moyens pour créer la richesse.</p>
+            </section>
+          </aside>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
