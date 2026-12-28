@@ -18,15 +18,15 @@ const QUICK_REPLIES_FR = [
 ];
 
 const BOT_RESPONSES: Record<string, string> = {
-  don: "Pour faire un don, rendez-vous sur notre page Dons. Vous pouvez donner par carte bancaire (Stripe), PayPal ou MonCash. Les dons peuvent être ponctuels ou mensuels. Chaque don est déductible d'impôts !",
+  don: "Pour faire un don, rendez-vous sur notre page Dons. Vous pouvez donner par carte bancaire (Stripe), PayPal ou MonCash. Les dons peuvent être ponctuels ou mensuels. Pour toute question concernant un reçu fiscal, veuillez contacter EDENLIFE avant de contribuer.",
   ambassadeur:
     "Pour devenir ambassadeur EDENLIFE, inscrivez-vous sur notre plateforme et sélectionnez le type 'Ambassadeur'. Vous accumulerez des points, recevrez des badges et pourrez participer à notre leaderboard mondial !",
   projet:
     "EDENLIFE International mène plus de 25 projets dans l'éducation, la santé, la formation professionnelle et le développement socio-économique. Visitez notre page Projets pour découvrir nos initiatives en cours.",
   contact:
-    "Vous pouvez nous contacter par email à contact@edenlifeintl.org, par téléphone au +1 514-322-3762 (Canada) ou +509-3693-0687 (Haïti), ou via notre formulaire de contact en ligne.",
+    "Vous pouvez nous contacter par email à contact@edenlifeintl.org, par téléphone au +1 514-970-6528 ou +1 514-949-7884, ou via notre formulaire de contact en ligne.",
   formation:
-    "EDENLIFE propose des formations gratuites en ligne : entrepreneuriat, marketing digital, santé communautaire, leadership et plus. Rendez-vous sur notre page E-Learning !",
+    "Consultez EDENLIFE pour connaître les formations actuellement ouvertes, leurs conditions, leur calendrier et leurs éventuels frais de participation.",
   evenement:
     "Consultez notre page Événements pour voir nos prochaines activités : galas, conférences, marathons, formations et collectes de fonds.",
   default:
