@@ -1,182 +1,69 @@
-"use client";
+import { getLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { Users, ShieldCheck, Handshake, Globe2 } from "lucide-react";
 
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import {
-  Trophy,
-  Star,
-  Medal,
-  Crown,
-  Users,
-  Globe,
-  ArrowRight,
-  CheckCircle2,
-  Sparkles,
-  TrendingUp,
-} from "lucide-react";
+const copy = {
+  fr: {
+    eyebrow: "RÉSEAU INTERNATIONAL EDENLIFE",
+    title: "Un réseau d’ambassadeurs au service des communautés.",
+    body: "Les ambassadeurs contribuent à faire connaître la mission, à mobiliser les compétences locales et à soutenir les initiatives de développement dans leurs territoires.",
+    integrity: "Le répertoire nominatif et les classements publics seront activés après intégration du registre officiel, vérification des informations et consentement explicite des personnes concernées.",
+    join: "Demander à rejoindre le réseau",
+    partner: "Contacter la coordination",
+    features: ["Représentation et mobilisation communautaire", "Transmission d’informations institutionnelles vérifiées", "Contribution aux projets et activités autorisés"],
+  },
+  en: {
+    eyebrow: "EDENLIFE INTERNATIONAL NETWORK",
+    title: "An ambassador network serving communities.",
+    body: "Ambassadors help communicate the mission, mobilize local skills and support development initiatives in their communities.",
+    integrity: "The named directory and public rankings will be enabled only after the official registry is integrated, information is verified and the people concerned have given explicit consent.",
+    join: "Apply to join the network",
+    partner: "Contact the coordination team",
+    features: ["Community representation and mobilization", "Sharing verified institutional information", "Contributing to authorized projects and activities"],
+  },
+  es: {
+    eyebrow: "RED INTERNACIONAL EDENLIFE",
+    title: "Una red de embajadores al servicio de las comunidades.",
+    body: "Los embajadores ayudan a difundir la misión, movilizar capacidades locales y apoyar iniciativas de desarrollo en sus comunidades.",
+    integrity: "El directorio nominal y las clasificaciones públicas se habilitarán después de integrar el registro oficial, verificar la información y obtener el consentimiento explícito de las personas.",
+    join: "Solicitar unirse a la red",
+    partner: "Contactar con la coordinación",
+    features: ["Representación y movilización comunitaria", "Difusión de información institucional verificada", "Contribución a proyectos y actividades autorizados"],
+  },
+} as const;
 
-const AMBASSADORS = [
-  { id: 1, name: "JeHoPa KING", country: "Canada", points: 12500, badge: "elite", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80", donations: 45, events: 28 },
-  { id: 2, name: "Marie Leclerc", country: "Canada", points: 9800, badge: "elite", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80", donations: 38, events: 22 },
-  { id: 3, name: "Pierre Joseph", country: "Haïti", points: 8200, badge: "gold", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80", donations: 30, events: 19 },
-  { id: 4, name: "Sophie Martin", country: "France", points: 7500, badge: "gold", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80", donations: 25, events: 17 },
-  { id: 5, name: "Jean-Marc Dupont", country: "USA", points: 6100, badge: "gold", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80", donations: 22, events: 14 },
-  { id: 6, name: "Roseline Blanc", country: "Haïti", points: 5400, badge: "silver", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80", donations: 18, events: 12 },
-  { id: 7, name: "David Chen", country: "Canada", points: 4800, badge: "silver", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&q=80", donations: 15, events: 10 },
-  { id: 8, name: "Fatima Diallo", country: "France", points: 4200, badge: "silver", image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&q=80", donations: 12, events: 9 },
-  { id: 9, name: "Carlos Rivera", country: "USA", points: 3500, badge: "bronze", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&q=80", donations: 10, events: 7 },
-  { id: 10, name: "Aminata Touré", country: "Haïti", points: 2900, badge: "bronze", image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&q=80", donations: 8, events: 5 },
-];
-
-const BADGE_CONFIG: Record<string, { icon: typeof Crown; color: string; bg: string }> = {
-  elite: { icon: Crown, color: "text-purple-600", bg: "bg-purple-100 dark:bg-purple-900/30" },
-  gold: { icon: Trophy, color: "text-amber-600", bg: "bg-amber-100 dark:bg-amber-900/30" },
-  silver: { icon: Medal, color: "text-gray-500", bg: "bg-gray-100 dark:bg-gray-800" },
-  bronze: { icon: Star, color: "text-orange-600", bg: "bg-orange-100 dark:bg-orange-900/30" },
-};
-
-export default function AmbassadorsPage() {
-  const t = useTranslations("ambassadors");
-  const [period, setPeriod] = useState("all_time");
+export default async function AmbassadorsPage() {
+  const locale = await getLocale();
+  const t = copy[locale as keyof typeof copy] ?? copy.fr;
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-950 py-12">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 mb-4">
-            <Users className="h-7 w-7" />
-          </div>
-          <h1 className="text-3xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
-            {t("subtitle")}
-          </p>
-          <div className="mt-6 flex justify-center gap-8 text-center">
-            <div>
-              <p className="text-3xl font-bold text-blue-600">2,500+</p>
-              <p className="text-sm text-gray-500">{t("members")}</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-blue-600">15+</p>
-              <p className="text-sm text-gray-500">{t("country")}</p>
-            </div>
+    <main className="min-h-[70vh] bg-slate-50">
+      <section className="bg-[linear-gradient(120deg,#062b58,#1267b1)] px-6 py-20 text-white">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-200">{t.eyebrow}</p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1>
+          <p className="mt-7 max-w-3xl text-lg leading-8 text-blue-50">{t.body}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/register" className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</Link>
+            <Link href="/contact" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-bold text-white">{t.partner}</Link>
           </div>
         </div>
-
-        {/* Top 3 Podium */}
-        <div className="mb-12 flex justify-center items-end gap-4">
-          {[AMBASSADORS[1], AMBASSADORS[0], AMBASSADORS[2]].map((a, i) => {
-            const rank = i === 0 ? 2 : i === 1 ? 1 : 3;
-            const height = rank === 1 ? "h-40" : rank === 2 ? "h-32" : "h-24";
-            const size = rank === 1 ? "h-20 w-20" : "h-16 w-16";
-            const ringColor = rank === 1 ? "ring-amber-400" : rank === 2 ? "ring-gray-400" : "ring-orange-400";
-            return (
-              <div key={a.id} className="flex flex-col items-center">
-                <div className={`relative ${size} rounded-full ring-4 ${ringColor} overflow-hidden mb-2`}>
-                  <Image src={a.image} alt={a.name} fill className="object-cover" />
-                </div>
-                <p className="text-sm font-semibold text-center">{a.name}</p>
-                <p className="text-xs text-gray-500">{a.points.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} pts</p>
-                <div className={`mt-2 ${height} w-20 sm:w-28 rounded-t-xl bg-gradient-to-t ${
-                  rank === 1 ? "from-amber-500 to-amber-300" : rank === 2 ? "from-gray-400 to-gray-300" : "from-orange-500 to-orange-300"
-                } flex items-start justify-center pt-3`}>
-                  <span className="text-2xl font-bold text-white">#{rank}</span>
-                </div>
-              </div>
-            );
+      </section>
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <div className="grid gap-5 md:grid-cols-3">
+          {t.features.map((feature, index) => {
+            const Icon = [Users, Handshake, Globe2][index];
+            return <article key={feature} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <Icon className="text-[#1267b1]" size={28} />
+              <p className="mt-5 font-semibold leading-7 text-slate-800">{feature}</p>
+            </article>;
           })}
         </div>
-
-        {/* Period Filter */}
-        <div className="flex justify-center mb-6">
-          <div className="flex rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-1">
-            {["this_week", "this_month", "all_time"].map((p) => (
-              <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                  period === p ? "bg-blue-600 text-white" : "text-gray-500 hover:text-blue-600"
-                }`}
-              >
-                {t(p)}
-              </button>
-            ))}
-          </div>
+        <div className="mt-8 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950">
+          <ShieldCheck className="mt-1 shrink-0" size={21} />
+          <p>{t.integrity}</p>
         </div>
-
-        {/* Leaderboard Table */}
-        <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden mb-12">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-blue-600" />
-              {t("leaderboard")}
-            </h2>
-          </div>
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
-            {AMBASSADORS.map((a, i) => {
-              const badge = BADGE_CONFIG[a.badge];
-              const BadgeIcon = badge.icon;
-              return (
-                <div key={a.id} className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                  <span className={`w-8 text-center text-lg font-bold ${i < 3 ? "text-amber-500" : "text-gray-400"}`}>
-                    {i + 1}
-                  </span>
-                  <div className="relative h-10 w-10 rounded-full overflow-hidden shrink-0">
-                    <Image src={a.image} alt={a.name} fill className="object-cover" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate">{a.name}</p>
-                    <p className="text-xs text-gray-500">{a.country}</p>
-                  </div>
-                  <div className={`hidden sm:flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${badge.bg} ${badge.color}`}>
-                    <BadgeIcon className="h-3 w-3" />
-                    {t(a.badge)}
-                  </div>
-                  <p className="text-sm font-bold text-blue-600 w-20 text-right">
-                    {a.points.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Become Ambassador CTA */}
-        <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 p-10 text-white">
-          <div className="grid lg:grid-cols-2 gap-8 items-center">
-            <div>
-              <Sparkles className="h-10 w-10 mb-4" />
-              <h2 className="text-2xl font-bold">{t("become")}</h2>
-              <p className="mt-2 text-blue-100">{t("become_desc")}</p>
-              <ul className="mt-6 space-y-3">
-                {["benefit_1", "benefit_2", "benefit_3", "benefit_4"].map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    {t(b)}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href="/register"
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-blue-700 shadow-lg hover:bg-blue-50 transition-colors"
-              >
-                {t("join_now")}
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-            <div className="hidden lg:flex justify-center">
-              <Image
-                src="/flag-edenlife.png"
-                alt="EDENLIFE"
-                width={400}
-                height={400}
-                className="w-[340px] h-auto drop-shadow-2xl"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </main>
   );
 }
