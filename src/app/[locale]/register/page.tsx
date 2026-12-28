@@ -1,235 +1,48 @@
 "use client";
-
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import Link from "next/link";
+import { useLocale } from "next-intl";
 import { useState } from "react";
-import {
-  Mail, Lock, User, Phone, MapPin, Globe, ArrowRight, Users, Loader2, AlertCircle, CheckCircle2,
-} from "lucide-react";
-import { signUp, signInWithGoogle, signInWithFacebook } from "@/lib/supabase/auth";
+import { createClient } from "@/lib/supabase/client";
+import { localeOf } from "@/lib/portal/access";
 
-export default function RegisterPage() {
-  const t = useTranslations("auth");
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-  const [form, setForm] = useState({
-    first_name: "", last_name: "", email: "", phone: "", city: "", country: "", user_type: "ambassador", password: "", confirm_password: "", terms: false,
-  });
-
-  function update(key: string, value: string | boolean) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (form.password !== form.confirm_password) {
-      setError("Les mots de passe ne correspondent pas");
-      return;
-    }
-    if (form.password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères");
-      return;
-    }
-    if (!form.terms) {
-      setError("Vous devez accepter les conditions d'utilisation");
-      return;
-    }
-
-    setLoading(true);
-    const { error } = await signUp(form.email, form.password, {
-      first_name: form.first_name,
-      last_name: form.last_name,
-      phone: form.phone,
-      city: form.city,
-      country: form.country,
-      user_type: form.user_type,
-    });
-
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-    } else {
-      setSuccess(true);
-      setLoading(false);
-    }
-  }
-
-  const userTypes = [
-    { value: "ambassador", label: t("type_ambassador") },
-    { value: "pastor", label: t("type_pastor") },
-    { value: "member", label: t("type_member") },
-    { value: "collaborator", label: t("type_collaborator") },
-    { value: "partner", label: t("type_partner") },
-  ];
-
-  if (success) {
-    return (
-      <section className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 dark:bg-gray-950 py-12 px-6">
-        <div className="w-full max-w-md text-center">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-green-100 text-green-600 mb-4">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-bold">Inscription réussie !</h1>
-          <p className="mt-2 text-gray-500">
-            Un email de confirmation a été envoyé à <strong>{form.email}</strong>. Vérifiez votre boîte de réception pour activer votre compte.
-          </p>
-          <Link href="/login" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
-            {t("login_btn")} <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 dark:bg-gray-950 py-12 px-6">
-      <div className="w-full max-w-lg">
-        <div className="text-center mb-8">
-          <div className="inline-block rounded-xl bg-white dark:bg-gray-900 px-4 py-2 shadow-sm mb-4">
-            <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={160} height={48} className="h-10 w-auto" />
-          </div>
-          <h1 className="text-2xl font-bold">{t("register_title")}</h1>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">{t("register_subtitle")}</p>
-        </div>
-
-        <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm p-8">
-          {error && (
-            <div className="mb-4 flex items-center gap-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-600">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("first_name")}</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input type="text" required value={form.first_name} onChange={(e) => update("first_name", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("last_name")}</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input type="text" required value={form.last_name} onChange={(e) => update("last_name", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">{t("email")}</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input type="email" required value={form.email} onChange={(e) => update("email", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" placeholder="email@exemple.com" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">{t("phone")}</label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input type="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" placeholder="+1 514-000-0000" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("city")}</label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input type="text" value={form.city} onChange={(e) => update("city", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">{t("country")}</label>
-                <div className="relative">
-                  <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input type="text" value={form.country} onChange={(e) => update("country", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">{t("user_type")}</label>
-              <div className="relative">
-                <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <select value={form.user_type} onChange={(e) => update("user_type", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition appearance-none">
-                  {userTypes.map((type) => (
-                    <option key={type.value} value={type.value}>{type.label}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">{t("password")}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input type="password" required value={form.password} onChange={(e) => update("password", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" placeholder="••••••••" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">{t("confirm_password")}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input type="password" required value={form.confirm_password} onChange={(e) => update("confirm_password", e.target.value)} className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" placeholder="••••••••" />
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2">
-              <input type="checkbox" checked={form.terms} onChange={(e) => update("terms", e.target.checked)} className="mt-1 rounded border-gray-300" />
-              <span className="text-xs text-gray-500">
-                {t("terms_agree")} <a href="#" className="text-blue-600 hover:underline">{t("terms")}</a> {t("and")} <a href="#" className="text-blue-600 hover:underline">{t("privacy")}</a>
-              </span>
-            </div>
-
-            <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-50">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>{t("register_btn")} <ArrowRight className="h-4 w-4" /></>}
-            </button>
-          </form>
-
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200 dark:border-gray-800" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-white dark:bg-gray-900 px-3 text-gray-500">{t("or_continue")}</span>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button onClick={() => signInWithGoogle()} className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <svg className="h-4 w-4" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                </svg>
-                {t("google")}
-              </button>
-              <button onClick={() => signInWithFacebook()} className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <svg className="h-4 w-4 fill-[#1877F2]" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-                {t("facebook")}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p className="mt-6 text-center text-sm text-gray-500">
-          {t("has_account")}{" "}
-          <Link href="/login" className="font-semibold text-blue-600 hover:underline">{t("login_btn")}</Link>
-        </p>
-      </div>
-    </section>
-  );
+const copy={
+ fr:{title:"Inscription",pending:"Les inscriptions publiques seront ouvertes après validation des conditions d’utilisation, de la confidentialité et du service de messagerie.",login:"Retour à la connexion",first:"Prénom",last:"Nom",email:"Adresse électronique",password:"Mot de passe (12 caractères minimum)",confirm:"Confirmer le mot de passe",terms:"J’ai lu et accepté les conditions d’utilisation et la politique de confidentialité.",submit:"Créer un compte",note:"Tout nouveau compte reçoit uniquement le rôle membre. Les rôles institutionnels exigent une attribution distincte.",success:"Si l’inscription peut être traitée, vous recevrez les instructions de confirmation.",error:"Vérifiez les informations et réessayez.",termsLink:"Conditions d’utilisation",privacy:"Confidentialité"},
+ en:{title:"Registration",pending:"Public registration will open after the terms of use, privacy policy and email service have been approved.",login:"Back to sign in",first:"First name",last:"Last name",email:"Email address",password:"Password (at least 12 characters)",confirm:"Confirm password",terms:"I have read and accepted the terms of use and privacy policy.",submit:"Create an account",note:"New accounts receive only the member role. Institutional roles require separate assignment.",success:"If registration can be processed, you will receive confirmation instructions.",error:"Check the information and try again.",termsLink:"Terms of use",privacy:"Privacy"},
+ es:{title:"Registro",pending:"El registro público se abrirá tras aprobar las condiciones de uso, la privacidad y el servicio de correo.",login:"Volver al inicio de sesión",first:"Nombre",last:"Apellido",email:"Correo electrónico",password:"Contraseña (mínimo 12 caracteres)",confirm:"Confirmar contraseña",terms:"He leído y aceptado las condiciones de uso y la política de privacidad.",submit:"Crear cuenta",note:"Las nuevas cuentas reciben únicamente el rol de miembro. Los roles institucionales requieren asignación separada.",success:"Si el registro se puede procesar, recibirá instrucciones de confirmación.",error:"Verifique los datos e inténtelo de nuevo.",termsLink:"Condiciones de uso",privacy:"Privacidad"}
+} as const;
+function approvedLink(value: string | undefined): string | null {
+  if(!value)return null;
+  try{const url=new URL(value);return url.protocol==="https:"?url.href:null;}catch{return null;}
+}
+export default function RegisterPage(){
+ const locale=localeOf(useLocale()), t=copy[locale];
+ const termsUrl=approvedLink(process.env.NEXT_PUBLIC_EDENLIFE_TERMS_URL),privacyUrl=approvedLink(process.env.NEXT_PUBLIC_EDENLIFE_PRIVACY_URL);
+ const enabled=process.env.NEXT_PUBLIC_EDENLIFE_SIGNUP_ENABLED==="true"&&Boolean(termsUrl&&privacyUrl);
+ const [first,setFirst]=useState(""),[last,setLast]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[terms,setTerms]=useState(false),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState(false);
+ async function submit(e:React.FormEvent){
+   e.preventDefault();if(!enabled||busy)return;setError(false);
+   if(!terms||!first.trim()||!last.trim()||password.length<12||password!==confirm){setError(true);return;}
+   setBusy(true);
+   try{
+     const {error}=await createClient().auth.signUp({email:email.trim(),password,options:{data:{first_name:first.trim(),last_name:last.trim(),user_type:"member"},emailRedirectTo:window.location.origin+"/api/auth/callback?locale="+locale}});
+     if(error)throw error;
+     setSent(true);setPassword("");setConfirm("");
+   }catch{setError(true);}finally{setBusy(false);}
+ }
+ const field=(label:string,value:string,set:(v:string)=>void,type:string,autocomplete:string,maxLength?:number)=><label className="block text-sm font-semibold">{label}<input type={type} value={value} onChange={e=>set(e.target.value)} required maxLength={maxLength} minLength={type==="password"?12:undefined} autoComplete={autocomplete} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>;
+ return <section className="mx-auto max-w-lg px-6 py-16">
+   <div className="rounded-2xl border border-slate-200 bg-white p-7">
+     <h1 className="text-2xl font-bold">{t.title}</h1>
+     <p className="mt-3 text-sm text-slate-600">{t.note}</p>
+     {!enabled?<p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{t.pending}</p>:sent?<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.success}</p>:<form onSubmit={submit} className="mt-6 space-y-4">
+       {error&&<p role="alert" className="text-red-700">{t.error}</p>}
+       {field(t.first,first,setFirst,"text","given-name",80)}{field(t.last,last,setLast,"text","family-name",80)}
+       {field(t.email,email,setEmail,"email","email",254)}{field(t.password,password,setPassword,"password","new-password")}{field(t.confirm,confirm,setConfirm,"password","new-password")}
+       <div className="text-sm"><a href={termsUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.termsLink}</a> · <a href={privacyUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.privacy}</a></div>
+       <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)}/>{t.terms}</label>
+       <button disabled={busy} className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{t.submit}</button>
+     </form>}
+     <Link href={"/"+locale+"/login"} className="mt-6 inline-block text-sm font-semibold text-blue-700">{t.login}</Link>
+   </div>
+ </section>;
 }

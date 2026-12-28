@@ -71,6 +71,7 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000001','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.profiles)<>1 OR (SELECT role FROM public.account_access)<>'member'
     OR EXISTS(SELECT 1 FROM public.mission_reports)
@@ -79,6 +80,7 @@ DO $$ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'Own profile edit failed'; END IF;
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000002','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.mission_reports WHERE project_id='00000000-0000-4000-8000-000000000010')<>3
   THEN RAISE EXCEPTION 'Ambassador scope failed'; END IF;
@@ -86,21 +88,25 @@ DO $$ BEGIN
    ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000002','DC03 own draft','synthetic');
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000003','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.mission_reports WHERE project_id='00000000-0000-4000-8000-000000000010')<>2
   THEN RAISE EXCEPTION 'Coordinator scope failed'; END IF;
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000004','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF EXISTS(SELECT 1 FROM public.mission_reports WHERE project_id='00000000-0000-4000-8000-000000000010')
   THEN RAISE EXCEPTION 'Unassigned administrator isolation failed'; END IF;
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000005','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.mission_reports WHERE project_id='00000000-0000-4000-8000-000000000010')<>1
   THEN RAISE EXCEPTION 'Executive scope failed'; END IF;
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000006','role','authenticated','aal','aal2')::text,true);
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM public.mission_reports) OR EXISTS (SELECT 1 FROM public.project_assignments)
   THEN RAISE EXCEPTION 'Suspended account isolation failed'; END IF;

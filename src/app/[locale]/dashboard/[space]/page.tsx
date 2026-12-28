@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { redirect, notFound } from "next/navigation";
+import { localeOf, portalPath, spaceByRole, canOpenSpace } from "@/lib/portal/access";
+import { getPortalContext, loadDashboard } from "@/lib/portal/server";
+import { portalCopy, roleDescription } from "@/lib/portal/copy";
+import { PortalNotice, VisitorSpace } from "@/components/PortalShell";
+import PortalLogout from "@/components/PortalLogout";
+import { ProfileForm, DraftForm } from "@/components/PortalForms";
+
+export const dynamic = "force-dynamic";
+
+export default async function SpacePage({ params,searchParams }: {params: Promise<{locale: string; space: string}>; searchParams: Promise<{profile?:string;draft?:string}>}) {
+  const p = await params;
+  const locale = localeOf(p.locale);
+  const t = portalCopy(locale);
+  if (p.space === "visitor") return <VisitorSpace locale={locale}/>;
+  if (!Object.values(spaceByRole).includes(p.space)) notFound();
+  const ctx = await getPortalContext();
+  if (ctx.state === "visitor") redirect("/" + locale + "/login");
+  if (ctx.state === "mfa") redirect("/" + locale + "/security");
+  if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
+  if (!canOpenSpace(ctx.role,p.space)) notFound();
+  const data = await loadDashboard(ctx);
+  const feedback=await searchParams;
+  const name = [ctx.profile.firstName, ctx.profile.lastName].filter(Boolean).join(" ");
+  const labels = [t.myDonations,t.myEvents,t.myCourses,t.myCertificates];
+  return <section className="min-h-[65vh] bg-slate-50 px-5 py-10">
+    <div className="mx-auto max-w-6xl space-y-7">
+      <div className="rounded-3xl bg-[#07366d] p-7 text-white sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><p className="font-semibold text-sky-200">{t[ctx.role]}</p>
+            <h1 className="mt-2 text-3xl font-bold">{t.welcome}{name ? ", " + name : ""}</h1></div>
+          <div className="rounded-xl bg-white p-1 text-slate-800"><PortalLogout locale={locale}/></div>
+        </div>
+        <p className="mt-5 max-w-3xl text-blue-100">{roleDescription(locale,ctx.role)}</p>
+      </div>
+      <div>
+        <h2 className="mb-4 text-xl font-bold">{t.own}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {labels.map((label,i) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <p className="text-sm font-semibold text-slate-600">{label}</p>
+            <p className="mt-2 text-3xl font-bold text-[#07366d]">{data.counts[i] ?? "—"}</p>
+          </div>)}
+        </div>
+        {data.counts.some(c => c === null) && <p role="status" className="mt-2 text-sm text-amber-800">{t.scopeError}</p>}
+      </div>
+      {ctx.role !== "member" && <div className="grid gap-5 lg:grid-cols-2">
+        <article className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="mb-4 text-xl font-bold">{t.assigned}</h2>
+          {data.scopeError ? <p role="alert" className="text-amber-800">{t.scopeError}</p> : data.projects.length === 0 ?
+           <p className="text-slate-600">{t.empty}</p> : <ul className="divide-y divide-slate-100">{data.projects.map(p => <li key={p.id} className="py-3"><p className="font-semibold">{p.title}</p><p className="text-sm text-slate-600">{p.status}</p></li>)}</ul>}
+        </article>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="mb-4 text-xl font-bold">{t.reports}</h2>
+          {data.scopeError ? <p role="alert" className="text-amber-800">{t.scopeError}</p> : data.reports.length === 0 ?
+           <p className="text-slate-600">{t.empty}</p> : <ul className="divide-y divide-slate-100">{data.reports.map(r => <li key={r.id} className="py-3"><p className="font-semibold">{r.title}</p><p className="text-sm text-slate-600">{r.status}</p></li>)}</ul>}
+        </article>
+        <p className="text-sm text-slate-600 lg:col-span-2">{t.limited}</p>
+      </div>}
+      <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>
+      {ctx.role==="ambassador"&&!data.scopeError&&data.projects.length>0&&<DraftForm locale={locale} projects={data.projects} status={feedback.draft}/>}
+      <div className="flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
+        <Link href={"/"+locale+"/events"}>{t.events}</Link>
+        <Link href={"/"+locale+"/elearning"}>{t.learning}</Link>
+        <Link href={portalPath(locale,ctx.role)}>{t[ctx.role]}</Link>
+      </div>
+      <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">{t.setupPending}</p>
+    </div>
+  </section>;
+}
