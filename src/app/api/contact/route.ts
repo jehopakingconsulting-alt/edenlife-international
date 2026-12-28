@@ -3,48 +3,66 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const { first_name, last_name, email, phone, subject, message } = body;
+  try {
+    const body = await request.json();
+    const { first_name, last_name, email, phone, subject, message, website } = body ?? {};
 
-  if (!first_name || !last_name || !email || !message) {
-    return NextResponse.json(
-      { error: "Missing required fields" },
-      { status: 400 }
-    );
-  }
+    // Honeypot: silently accept automated submissions without storing them.
+    if (typeof website === "string" && website.trim()) {
+      return NextResponse.json({ success: true });
+    }
 
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+    if (
+      typeof first_name !== "string" || !first_name.trim() || first_name.length > 80 ||
+      typeof last_name !== "string" || !last_name.trim() || last_name.length > 80 ||
+      typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      typeof message !== "string" || message.trim().length < 10 || message.length > 5000 ||
+      (phone != null && (typeof phone !== "string" || phone.length > 40)) ||
+      (subject != null && (typeof subject !== "string" || subject.length > 160))
+    ) {
+      return NextResponse.json({ error: "Please check the required fields and try again." }, { status: 400 });
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return NextResponse.json(
+        { error: "The contact service is not configured yet. Please use the published phone numbers or contact email." },
+        { status: 503 }
+      );
+    }
+
+    const cookieStore = await cookies();
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {}
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          } catch {
+            // Server Components may not permit cookie writes.
+          }
         },
       },
+    });
+
+    const { error } = await supabase.from("contact_messages").insert({
+      first_name: first_name.trim(),
+      last_name: last_name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: typeof phone === "string" ? phone.trim() : null,
+      subject: typeof subject === "string" ? subject.trim() : null,
+      message: message.trim(),
+    });
+
+    if (error) {
+      return NextResponse.json({ error: "The message could not be stored. Please contact EDENLIFE directly." }, { status: 503 });
     }
-  );
 
-  const { error } = await supabase.from("contact_messages").insert({
-    first_name,
-    last_name,
-    email,
-    phone,
-    subject,
-    message,
-  });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Invalid request. Please review the form and try again." }, { status: 400 });
   }
-
-  return NextResponse.json({ success: true });
 }
