@@ -9,7 +9,9 @@ const copy = {
     body: "Les ambassadeurs contribuent à faire connaître la mission, à mobiliser les compétences locales et à soutenir les initiatives de développement dans leurs territoires.",
     integrity: "Le répertoire nominatif et les classements publics seront activés après intégration du registre officiel, vérification des informations et consentement explicite des personnes concernées.",
     join: "Demander à rejoindre le réseau",
-    partner: "Contacter la coordination",
+    partner: "Déjà ambassadeur ? Se connecter",
+    subject: "Candidature ambassadeur EDENLIFE",
+    application: "Les candidatures sont examinées par EDENLIFE. Envoyez votre demande par courriel ; aucun rôle n’est attribué automatiquement.",
     features: ["Représentation et mobilisation communautaire", "Transmission d’informations institutionnelles vérifiées", "Contribution aux projets et activités autorisés"],
   },
   en: {
@@ -18,7 +20,9 @@ const copy = {
     body: "Ambassadors help communicate the mission, mobilize local skills and support development initiatives in their communities.",
     integrity: "The named directory and public rankings will be enabled only after the official registry is integrated, information is verified and the people concerned have given explicit consent.",
     join: "Apply to join the network",
-    partner: "Contact the coordination team",
+    partner: "Already an ambassador? Sign in",
+    subject: "EDENLIFE ambassador application",
+    application: "EDENLIFE reviews applications. Send your request by email; no role is granted automatically.",
     features: ["Community representation and mobilization", "Sharing verified institutional information", "Contributing to authorized projects and activities"],
   },
   es: {
@@ -27,7 +31,9 @@ const copy = {
     body: "Los embajadores ayudan a difundir la misión, movilizar capacidades locales y apoyar iniciativas de desarrollo en sus comunidades.",
     integrity: "El directorio nominal y las clasificaciones públicas se habilitarán después de integrar el registro oficial, verificar la información y obtener el consentimiento explícito de las personas.",
     join: "Solicitar unirse a la red",
-    partner: "Contactar con la coordinación",
+    partner: "¿Ya es embajador? Iniciar sesión",
+    subject: "Candidatura de embajador EDENLIFE",
+    application: "EDENLIFE revisa las candidaturas. Envíe su solicitud por correo; no se asigna ningún rol automáticamente.",
     features: ["Representación y movilización comunitaria", "Difusión de información institucional verificada", "Contribución a proyectos y actividades autorizados"],
   },
 } as const;
@@ -44,9 +50,10 @@ export default async function AmbassadorsPage() {
           <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-blue-50">{t.body}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/register" className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</Link>
-            <Link href="/contact" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-bold text-white">{t.partner}</Link>
+            <a href={`mailto:contact@edenlifeintl.org?subject=${encodeURIComponent(t.subject)}`} className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</a>
+            <Link href="/login" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-bold text-white">{t.partner}</Link>
           </div>
+          <p className="mt-4 max-w-3xl text-sm leading-6 text-blue-100">{t.application}</p>
         </div>
       </section>
       <section className="mx-auto max-w-5xl px-6 py-16">

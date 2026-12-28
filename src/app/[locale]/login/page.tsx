@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { localeOf } from "@/lib/portal/access";
 
 const formCopy = {
- fr:{title:"Connexion",subtitle:"Accédez à votre espace EDENLIFE",email:"Adresse électronique",password:"Mot de passe",submit:"Se connecter",forgot:"Mot de passe oublié ?",reset:"Envoyer une demande de réinitialisation",sent:"Si cette adresse est associée à un compte, vous recevrez les instructions de réinitialisation lorsque le service de messagerie est disponible.",error:"Connexion impossible. Vérifiez vos identifiants ou réessayez ultérieurement.",back:"Retour à la connexion",register:"Créer un compte",pending:"Accéder comme visiteur"},
- en:{title:"Sign in",subtitle:"Access your EDENLIFE space",email:"Email address",password:"Password",submit:"Sign in",forgot:"Forgot your password?",reset:"Send a reset request",sent:"If this email belongs to an account, reset instructions will be sent when email service is available.",error:"Unable to sign in. Check your credentials or try again later.",back:"Back to sign in",register:"Create an account",pending:"Continue as a visitor"},
- es:{title:"Iniciar sesión",subtitle:"Acceda a su espacio EDENLIFE",email:"Correo electrónico",password:"Contraseña",submit:"Iniciar sesión",forgot:"¿Olvidó su contraseña?",reset:"Enviar solicitud de restablecimiento",sent:"Si este correo está asociado a una cuenta, recibirá instrucciones cuando el servicio de correo esté disponible.",error:"No se pudo iniciar sesión. Verifique los datos o inténtelo más tarde.",back:"Volver al inicio de sesión",register:"Crear cuenta",pending:"Continuar como visitante"}
+ fr:{title:"Connexion",subtitle:"Accédez à votre espace EDENLIFE",email:"Adresse électronique",password:"Mot de passe",submit:"Se connecter",forgot:"Mot de passe oublié ?",reset:"Envoyer une demande de réinitialisation",sent:"Si cette adresse est associée à un compte, vous recevrez les instructions de réinitialisation lorsque le service de messagerie est disponible.",error:"Connexion impossible. Vérifiez vos identifiants ou réessayez ultérieurement.",back:"Retour à la connexion",register:"Devenir membre",pending:"Retour au site"},
+ en:{title:"Sign in",subtitle:"Access your EDENLIFE space",email:"Email address",password:"Password",submit:"Sign in",forgot:"Forgot your password?",reset:"Send a reset request",sent:"If this email belongs to an account, reset instructions will be sent when email service is available.",error:"Unable to sign in. Check your credentials or try again later.",back:"Back to sign in",register:"Become a member",pending:"Back to website"},
+ es:{title:"Iniciar sesión",subtitle:"Acceda a su espacio EDENLIFE",email:"Correo electrónico",password:"Contraseña",submit:"Iniciar sesión",forgot:"¿Olvidó su contraseña?",reset:"Enviar solicitud de restablecimiento",sent:"Si este correo está asociado a una cuenta, recibirá instrucciones cuando el servicio de correo esté disponible.",error:"No se pudo iniciar sesión. Verifique los datos o inténtelo más tarde.",back:"Volver al inicio de sesión",register:"Ser miembro",pending:"Volver al sitio"}
 } as const;
 export default function LoginPage() {
   const locale=localeOf(useLocale()), t=formCopy[locale];
@@ -45,7 +45,7 @@ export default function LoginPage() {
           <button type="submit" disabled={busy} className="w-full rounded-xl bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{recovery?t.reset:t.submit}</button>
         </form>
         <button type="button" disabled={busy} onClick={()=>{setRecovery(!recovery);setPassword("");setSent(false);setError(false);}} className="mt-4 text-sm font-semibold text-blue-700">{recovery?t.back:t.forgot}</button>
-        <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-blue-700"><Link href={"/"+locale+"/register"}>{t.register}</Link><Link href={"/"+locale+"/dashboard/visitor"}>{t.pending}</Link></div>
+        <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-blue-700"><Link href={"/"+locale+"/register"}>{t.register}</Link><Link href={"/"+locale}>{t.pending}</Link></div>
       </div>
     </div>
   </section>;

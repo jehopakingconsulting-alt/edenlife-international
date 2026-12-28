@@ -7,7 +7,6 @@ const quickLinks = [
   { key: "home", href: "/" },
   { key: "about", href: "/#mission" },
   { key: "projects", href: "/projects" },
-  { key: "ambassadors", href: "/ambassadors" },
   { key: "blog", href: "/blog" },
   { key: "events", href: "/events" },
 ] as const;
@@ -16,6 +15,8 @@ export function Footer() {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
   const locale = useLocale();
+
+  const participation = locale === "en" ? ["Become a member", "Become an ambassador", "Sign in"] : locale === "es" ? ["Ser miembro", "Ser embajador", "Iniciar sesión"] : ["Devenir membre", "Devenir ambassadeur", "Connexion"];
 
   const socialNotice =
     locale === "en"
@@ -46,6 +47,9 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li><Link href="/register" className="text-sm transition hover:text-sky-300">{participation[0]}</Link></li>
+              <li><Link href="/ambassadors" className="text-sm transition hover:text-sky-300">{participation[1]}</Link></li>
+              <li><Link href="/login" className="text-sm transition hover:text-sky-300">{participation[2]}</Link></li>
             </ul>
           </div>
 
