@@ -1,3 +1,4 @@
+import {pages} from "@/lib/portal/dc08h";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {localeOf,portalPath} from "@/lib/portal/access";
@@ -33,7 +34,8 @@ export default async function GovernancePage({params,searchParams}:{params:Promi
  const claims=await ctx.supabase.auth.getClaims();
  if(claims.error||claims.data?.claims.sub!==ctx.userId)return <p role="alert">{t.denied}</p>;
  if(claims.data.claims.aal!=="aal2")return <MfaPanel locale={locale}/>;
- const [a,g,reg]=await Promise.all([ctx.supabase.rpc("dc08e_my_appointments"),ctx.supabase.rpc("dc08e_context"),ctx.supabase.rpc("dc08e_appointment_register",{p_limit:50,p_offset:0})]);
+ const pg=pages(query.register);
+ const [a,g,reg]=await Promise.all([ctx.supabase.rpc("dc08e_my_appointments"),ctx.supabase.rpc("dc08e_context"),ctx.supabase.rpc("dc08e_appointment_register",{p_limit:50,p_offset:(pg-1)*50})]);
  const appointments=(a.data??[]) as Appointment[],scope=(g.data??{dg:false,countries:[],units:[],positions:[]}) as GovernanceContext;
  const register=(reg.data??[]) as RegisterRow[],countries=scope.countries;
  const country=uuid(query.country)&&countries.some(c=>c.id===query.country)?query.country:countries[0]?.id;
@@ -55,10 +57,13 @@ export default async function GovernancePage({params,searchParams}:{params:Promi
  const bound=governanceAction.bind(null,locale);
  return <main className="bg-slate-50 px-3 py-8 sm:px-6"><div className="mx-auto max-w-6xl space-y-5">
  <header className="rounded-3xl bg-[#07366d] p-6 text-white"><p className="text-amber-200">EDENLIFE International</p><h1 className="text-3xl font-bold">{t.title}</h1><Link className="mt-3 inline-block underline" href={portalPath(locale,ctx.role)}>{t.back}</Link><Link className="ml-4 inline-block underline" href={"/"+locale+"/dashboard/institutional-reports"}>{locale==="fr"?"Rapports institutionnels":locale==="en"?"Institutional reports":"Informes institucionales"}</Link><Link className="ml-4 inline-block underline" href={"/"+locale+"/dashboard/territorial-reports"}>{locale==="fr"?"Rapports territoriaux":locale==="en"?"Territorial reports":"Informes territoriales"}</Link></header>
+ {(countries.length>0||["coordinator","administrator","executive_management"].includes(ctx.role))&&<Link className="block rounded-xl bg-blue-900 p-4 font-bold text-white" href={"/"+locale+"/dashboard/pilotage"+(country?"?country="+country:"")}>{locale==="fr"?"Pilotage institutionnel":locale==="es"?"Gestión institucional":"Institutional oversight"} →</Link>}
  {query.result&&<p role="status" className={panel}>{query.result==="ok"?t.ok:t.failed}</p>}
  <section className={panel}><h2 className="mb-3 text-xl font-bold">{t.activation}</h2><form action={bound} className="flex flex-wrap gap-3"><input type="hidden" name="operation" value="accept"/><label className="flex-1 min-w-0">{t.code}<input type="password" autoComplete="off" name="code" required pattern="[a-f0-9]{64}" maxLength={64} className="block w-full rounded-xl border p-2"/></label><button className={btn}>{t.activate}</button></form></section>
  <section className={panel}><h2 className="mb-3 text-xl font-bold">{t.mandates}</h2>{a.error?<p role="alert">{t.denied}</p>:appointments.length===0?<p>{t.empty}</p>:appointments.map(x=><p className="py-2" key={x.id}>{x.title_fr} · {x.code} · {active(x)?t.active:t.inactive}</p>)}</section>
  {scope.positions.length>0&&<NominationForm locale={locale} positions={scope.positions} countries={scope.countries.filter(c=>scope.dg||c.can_nominate_commission)} units={scope.units}/>}
+ {reg.error&&<p role="alert">{t.denied}</p>}
+ {(pg>1||register.length===50)&&<nav className="flex gap-4">{pg>1&&<Link href={pageLink(page)+"&register="+(pg-1)}>← {pg-1}</Link>}<b>{pg}</b>{register.length===50&&<Link href={pageLink(page)+"&register="+(pg+1)}>{pg+1} →</Link>}</nav>}
  {register.length>0&&<section className={panel}><h2 className="mb-3 text-xl font-bold">{locale==="fr"?"Registre des nominations":locale==="en"?"Appointment register":"Registro de nombramientos"}</h2>{register.map(x=><article key={x.id} className="border-t py-3"><p className="font-semibold">{x.scope} · {x.code} · {x.is_active?t.active:(x.accepted_at||x.revoked_at)?t.inactive:t.activation}</p><p className="break-all text-sm">{x.user_id}</p><p className="text-sm">{x.starts_at.slice(0,10)} → {x.ends_at.slice(0,10)}</p>{!x.revoked_at&&<form className="mt-2 flex flex-wrap gap-2" action={bound}><input type="hidden" name="operation" value="revoke"/><input type="hidden" name="id" value={x.id}/><input name="reason" required maxLength={500} placeholder={t.reason} className="rounded-lg border p-2"/><button className={btn}>{locale==="fr"?"Révoquer":locale==="en"?"Revoke":"Revocar"}</button></form>}</article>)}</section>}
  {countries.length>0&&<form className={panel+" grid gap-3 sm:grid-cols-3"}><label>{t.country}<select className="block w-full rounded-xl border p-2" name="country" defaultValue={country}>{countries.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>{t.department}<select className="block w-full rounded-xl border p-2" name="unit" defaultValue={unit}>{units.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><label>{t.month}<input className="block w-full rounded-xl border p-2" type="month" name="month" defaultValue={month}/></label><button className={btn}>{t.filter}</button></form>}
  {(m?.error||r?.error||i?.error||q?.error)&&<p role="alert">{t.denied}</p>}
