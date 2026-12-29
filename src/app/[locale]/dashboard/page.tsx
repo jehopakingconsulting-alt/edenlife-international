@@ -1,3 +1,4 @@
+import {identityPreview} from "@/lib/portal/dc08m";
 import { redirect } from "next/navigation";
 import { localeOf, portalPath } from "@/lib/portal/access";
 import { getPortalContext } from "@/lib/portal/server";
@@ -10,5 +11,9 @@ export default async function DashboardPage({ params }: { params: Promise<{local
   if (ctx.state === "visitor") redirect("/" + locale + "/login");
   if (ctx.state === "mfa") redirect("/" + locale + "/security");
   if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
+  if(identityPreview()&&ctx.role==="executive_management"){
+    const scope=await ctx.supabase.rpc("dc08e_context");
+    if(!scope.error&&scope.data?.dg===true)redirect("/"+locale+"/dashboard/command");
+  }
   redirect(portalPath(locale, ctx.role));
 }
