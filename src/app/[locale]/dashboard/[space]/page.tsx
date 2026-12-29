@@ -23,6 +23,8 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
   if (!canOpenSpace(ctx.role,p.space)) notFound();
   const data = await loadDashboard(ctx);
+  const checkpoint = await ctx.supabase.rpc("dc08d_context");
+  const checkpointAllowed = !checkpoint.error && checkpoint.data?.allowed === true;
   const feedback=await searchParams;
   const advanced=ctx.role==="member"?<MemberRecords locale={locale} data={await memberActivities(ctx)} status={feedback.activity}/>:<InstitutionalWorkflow locale={locale} role={ctx.role} userId={ctx.userId} reports={data.reports} projects={data.projects} data={await institutionalDetails(ctx,data.projects.map(p=>p.id))} workflowStatus={feedback.workflow} governanceStatus={feedback.governance}/>;
   const name = [ctx.profile.firstName, ctx.profile.lastName].filter(Boolean).join(" ");
@@ -59,6 +61,8 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
       <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>
       {ctx.role==="ambassador"&&!data.scopeError&&data.projects.length>0&&<DraftForm locale={locale} projects={data.projects} status={feedback.draft}/>}
       <div className="flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
+        <Link href={"/"+locale+"/dashboard/governance"}>{locale==="fr"?"Activer un mandat / gouvernance":locale==="es"?"Activar mandato / gobernanza":"Activate appointment / governance"}</Link>
+        {checkpointAllowed && <Link href={"/"+locale+"/dashboard/checkpoint"}>EDENLIFE CHECKPOINT</Link>}
         <Link href={"/"+locale+"/events"}>{t.events}</Link>
         <Link href={"/"+locale+"/elearning"}>{t.learning}</Link>
         <Link href={portalPath(locale,ctx.role)}>{t[ctx.role]}</Link>

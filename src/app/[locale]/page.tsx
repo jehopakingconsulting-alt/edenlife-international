@@ -1,2 +1,5 @@
+import Link from "next/link";
 import GlobalHomeV2 from "@/components/GlobalHomeV2";
-export default function HomePage(){ return <GlobalHomeV2/>; }
+import {localeOf} from "@/lib/portal/access";
+const copy={fr:["Collabo Pasteurs","Formation, concertation et entraide pour les pasteurs et les Églises.","Découvrir et s’inscrire"],en:["Collabo Pastors","Training, dialogue and mutual support for pastors and churches.","Learn more and apply"],es:["Pastores Colaboradores","Formación, diálogo y apoyo mutuo para pastores e iglesias.","Conocer y solicitar"]};
+export default async function HomePage({params}:{params:Promise<{locale:string}>}){const locale=localeOf((await params).locale),t=copy[locale];return <><GlobalHomeV2/><section className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#07366d] p-6 text-white sm:p-10"><h2 className="text-2xl font-bold">{t[0]}</h2><p className="mt-2 text-blue-100">{t[1]}</p><Link href={"/"+locale+"/collabo-pasteurs"} className="mt-4 inline-block rounded-xl bg-amber-300 px-5 py-3 font-bold text-slate-950">{t[2]}</Link></div></section></>;}
