@@ -1,5 +1,7 @@
 "use client";
 
+import { MediaLinks } from "@/components/PublicMedia";
+import { useLocale } from "next-intl";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -24,6 +26,7 @@ type Cat = "all" | "events_cat" | "training_cat" | "missions" | "community";
 
 export default function GalleryPage() {
   const t = useTranslations("gallery");
+  const locale = useLocale();
   const [cat, setCat] = useState<Cat>("all");
   const [lightbox, setLightbox] = useState<string | null>(null);
 
@@ -39,10 +42,11 @@ export default function GalleryPage() {
           </div>
           <h1 className="text-3xl font-bold">{t("title")}</h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
-            {t("subtitle")}
+            {locale==="fr"?"Photos d’illustration":locale==="es"?"Fotos ilustrativas":"Illustrative photos"}
           </p>
         </div>
 
+        <MediaLinks/>
         {/* Filters */}
         <div className="flex justify-center mb-8">
           <div className="flex rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-1 overflow-x-auto">
