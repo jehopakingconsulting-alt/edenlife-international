@@ -3,18 +3,11 @@
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useTransition } from "react";
-import { Globe } from "lucide-react";
 
 const localeLabels: Record<string, string> = {
   fr: "FR",
   en: "EN",
   es: "ES",
-};
-
-const localeFlags: Record<string, string> = {
-  fr: "🇫🇷",
-  en: "🇬🇧",
-  es: "🇪🇸",
 };
 
 export function LanguageSwitcher() {
@@ -37,7 +30,7 @@ export function LanguageSwitcher() {
           key={locale}
           onClick={() => switchLocale(locale)}
           disabled={isPending}
-          className={`px-2 py-1 text-xs font-medium rounded-full transition-colors ${
+          className={`px-1.5 py-2 text-xs sm:px-2 font-medium rounded-full transition-colors ${
             currentLocale === locale
               ? "bg-blue-600 text-white"
               : "text-gray-500 hover:text-blue-600"

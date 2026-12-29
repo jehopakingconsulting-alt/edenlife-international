@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { getPortalContext } from "./server";
 import { localeOf,portalPath } from "./access";
-import { uuid,nextReportStatus,accessRequestInput } from "./dc07";
+import { uuid,reportActions,transitionInput,accessRequestInput } from "./dc07";
 
 async function context(localeInput:string){
  const locale=localeOf(localeInput),ctx=await getPortalContext();
@@ -23,13 +23,13 @@ export async function registerActivity(locale:string,form:FormData){
 }
 export async function transitionReport(locale:string,form:FormData){
  const {ctx,destination}=await context(locale);
- const id=form.get("id"),expected=form.get("expected");
- let ok=false;
- if(uuid(id)&&typeof expected==="string"){
+ const input=transitionInput(form);let ok=false;
+ if(input){
   try{
-   const {data:r,error}=await ctx.supabase.from("mission_reports").select("id,author_id,status").eq("id",id).maybeSingle();
-   const next=!error&&r&&r.status===expected?nextReportStatus(ctx.role,r.status,r.author_id===ctx.userId):null;
-   if(next){const {data,error}=await ctx.supabase.rpc("dc07_transition_report",{p_report_id:id,p_expected:expected,p_next:next});ok=!error&&data===id;}
+   const {data:r,error}=await ctx.supabase.from("mission_reports").select("id,author_id,status,workflow_version").eq("id",input.id).maybeSingle();
+   if(!error&&r&&r.status===input.expected&&r.workflow_version===input.version&&reportActions(ctx.role,r.status,r.author_id===ctx.userId).includes(input.next)){
+    const {data,error}=await ctx.supabase.rpc("dc07d_transition_report",{p_report_id:input.id,p_expected:input.expected,p_next:input.next,p_version:input.version,p_reason:input.reason,p_title:input.title,p_body:input.body});ok=!error&&data===input.id;
+   }
   }catch{/* fail closed */}
  }
  redirect(destination+"?workflow="+(ok?"saved":"error"));

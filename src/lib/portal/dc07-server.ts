@@ -28,7 +28,7 @@ export async function memberActivities(ctx:Allowed){
 export async function institutionalDetails(ctx:Allowed,ids:string[]){
  const empty={transitions:[],directory:[],requests:[],error:false};
  if(!ids.length)return empty;
- const events=await ctx.supabase.from("report_transitions").select("report_id,previous_status,next_status,created_at").in("project_id",ids).order("created_at",{ascending:false}).limit(50);
+ const events=await ctx.supabase.from("report_transitions").select("id,report_id,previous_status,next_status,created_at,version,reason,prior_title,prior_body").in("project_id",ids).order("created_at",{ascending:false}).order("version",{ascending:false,nullsFirst:false}).limit(50);
  if(!isReviewRole(ctx.role))return {...empty,transitions:events.data??[],error:Boolean(events.error)};
  // Bounded project list already derived from the caller's RLS-filtered assignments.
  const [directory,requests]=await Promise.all([

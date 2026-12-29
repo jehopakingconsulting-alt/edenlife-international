@@ -27,9 +27,9 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   const advanced=ctx.role==="member"?<MemberRecords locale={locale} data={await memberActivities(ctx)} status={feedback.activity}/>:<InstitutionalWorkflow locale={locale} role={ctx.role} userId={ctx.userId} reports={data.reports} projects={data.projects} data={await institutionalDetails(ctx,data.projects.map(p=>p.id))} workflowStatus={feedback.workflow} governanceStatus={feedback.governance}/>;
   const name = [ctx.profile.firstName, ctx.profile.lastName].filter(Boolean).join(" ");
   const labels = [t.myDonations,t.myEvents,t.myCourses,t.myCertificates];
-  return <section className="min-h-[65vh] bg-slate-50 px-5 py-10">
-    <div className="mx-auto max-w-6xl space-y-7">
-      <div className="rounded-3xl bg-[#07366d] p-7 text-white sm:p-10">
+  return <section className="min-h-[65vh] bg-slate-50 px-3 py-6 sm:px-5 sm:py-10">
+    <div className="mx-auto max-w-6xl min-w-0 space-y-7 [overflow-wrap:anywhere]">
+      <div className="rounded-3xl bg-[#07366d] p-4 text-white sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div><p className="font-semibold text-sky-200">{t[ctx.role]}</p>
             <h1 className="mt-2 text-3xl font-bold">{t.welcome}{name ? ", " + name : ""}</h1></div>
@@ -39,8 +39,8 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
       </div>
       <div>
         <h2 className="mb-4 text-xl font-bold">{t.own}</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {labels.map((label,i) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {labels.map((label,i) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
             <p className="text-sm font-semibold text-slate-600">{label}</p>
             <p className="mt-2 text-3xl font-bold text-[#07366d]">{data.counts[i] ?? "—"}</p>
           </div>)}
