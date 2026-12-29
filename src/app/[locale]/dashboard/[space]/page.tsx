@@ -1,3 +1,4 @@
+import PrivateFiles from "@/components/PrivateFiles";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { localeOf, portalPath, spaceByRole, canOpenSpace } from "@/lib/portal/access";
@@ -58,8 +59,10 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         <p className="text-sm text-slate-600 lg:col-span-2">{t.limited}</p>
       </div>}
       {advanced}
+      <PrivateFiles locale={locale} folder="profile"/>
       <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>
       {ctx.role==="ambassador"&&!data.scopeError&&data.projects.length>0&&<DraftForm locale={locale} projects={data.projects} status={feedback.draft}/>}
+      {ctx.role==="ambassador"&&<PrivateFiles locale={locale} folder="mission"/>}
       <div className="flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
         <Link href={"/"+locale+"/dashboard/governance"}>{locale==="fr"?"Activer un mandat / gouvernance":locale==="es"?"Activar mandato / gobernanza":"Activate appointment / governance"}</Link>
         {checkpointAllowed && <Link href={"/"+locale+"/dashboard/checkpoint"}>EDENLIFE CHECKPOINT</Link>}

@@ -4,7 +4,7 @@ const React=require("react"),{renderToStaticMarkup:html}=require("react-dom/serv
 const root="src/app/[locale]/dashboard/pilotage/";
 let ctx,subject,aal,code,writer,called,passed=0;
 function check(label,value){assert.ok(value,label);console.log("PASS",label);passed++}
-const mocks={"@/lib/portal/server":{getPortalContext:async()=>ctx},"next/cache":{revalidatePath:()=>{}},
+const mocks={"@/components/PrivateFiles":{default:()=>null},"@/lib/portal/server":{getPortalContext:async()=>ctx},"next/cache":{revalidatePath:()=>{}},
 "next/navigation":{redirect:url=>{throw Error(url)}},"@/components/MfaPanel":{default:()=>React.createElement("span",null,"MFA")},
 "next/link":{default:({href,children})=>React.createElement("a",{href},children)}};
 function load(path){

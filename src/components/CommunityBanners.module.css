@@ -1,0 +1,7 @@
+.strip{overflow:hidden;margin:2rem auto 1rem;max-width:1800px;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+.rail,.row{display:flex;width:max-content}
+.rail{animation:travel 48s linear infinite}
+.strip:hover .rail{animation-play-state:paused!important}
+.tile{display:flex;width:200px;height:136px;margin-inline:7px;flex-direction:column;justify-content:center;align-items:center;background:white;border-radius:16px;gap:10px;padding:10px;text-align:center}
+@keyframes travel{to{transform:translateX(-25%)}}
+@media(prefers-reduced-motion:reduce){.rail{animation:none}}

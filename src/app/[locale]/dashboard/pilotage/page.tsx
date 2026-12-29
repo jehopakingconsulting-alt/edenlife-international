@@ -1,3 +1,4 @@
+import PrivateFiles from "@/components/PrivateFiles";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {getPortalContext} from "@/lib/portal/server";
@@ -95,5 +96,6 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  <form className="my-4 grid gap-3 sm:grid-cols-2 sm:items-end"><input type="hidden" name="country" value={country}/><input type="hidden" name="month" value={month}/>
  <label>{t[19]}<select name="unit" defaultValue={unit} className={field}>{units?.data?.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="rounded-xl border p-2">{t[5]}</button></form>
  {seatError?<p role="alert">{t[22]}</p>:seats.length?<Seats key={unit} locale={locale} rows={seats}/>:<p>{t[27]}</p>}</section>}
+ <PrivateFiles locale={locale} folder="pilotage"/>
  </div></main>
 }
