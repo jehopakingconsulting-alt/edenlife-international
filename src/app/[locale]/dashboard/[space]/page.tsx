@@ -6,14 +6,16 @@ import { portalCopy, roleDescription } from "@/lib/portal/copy";
 import { PortalNotice, VisitorSpace } from "@/components/PortalShell";
 import PortalLogout from "@/components/PortalLogout";
 import { ProfileForm, DraftForm } from "@/components/PortalForms";
+import { Catalogue, MemberRecords, InstitutionalWorkflow } from "@/components/DC07Panels";
+import { publicCatalog, memberActivities, institutionalDetails } from "@/lib/portal/dc07-server";
 
 export const dynamic = "force-dynamic";
 
-export default async function SpacePage({ params,searchParams }: {params: Promise<{locale: string; space: string}>; searchParams: Promise<{profile?:string;draft?:string}>}) {
+export default async function SpacePage({ params,searchParams }: {params: Promise<{locale: string; space: string}>; searchParams: Promise<{profile?:string;draft?:string;activity?:string;workflow?:string;governance?:string}>}) {
   const p = await params;
   const locale = localeOf(p.locale);
   const t = portalCopy(locale);
-  if (p.space === "visitor") return <VisitorSpace locale={locale}/>;
+  if (p.space === "visitor") return <><VisitorSpace locale={locale}/><div className="mx-auto max-w-6xl px-5 pb-12"><Catalogue locale={locale} data={await publicCatalog()}/></div></>;
   if (!Object.values(spaceByRole).includes(p.space)) notFound();
   const ctx = await getPortalContext();
   if (ctx.state === "visitor") redirect("/" + locale + "/login");
@@ -22,6 +24,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   if (!canOpenSpace(ctx.role,p.space)) notFound();
   const data = await loadDashboard(ctx);
   const feedback=await searchParams;
+  const advanced=ctx.role==="member"?<MemberRecords locale={locale} data={await memberActivities(ctx)} status={feedback.activity}/>:<InstitutionalWorkflow locale={locale} role={ctx.role} userId={ctx.userId} reports={data.reports} projects={data.projects} data={await institutionalDetails(ctx,data.projects.map(p=>p.id))} workflowStatus={feedback.workflow} governanceStatus={feedback.governance}/>;
   const name = [ctx.profile.firstName, ctx.profile.lastName].filter(Boolean).join(" ");
   const labels = [t.myDonations,t.myEvents,t.myCourses,t.myCertificates];
   return <section className="min-h-[65vh] bg-slate-50 px-5 py-10">
@@ -44,19 +47,15 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         </div>
         {data.counts.some(c => c === null) && <p role="status" className="mt-2 text-sm text-amber-800">{t.scopeError}</p>}
       </div>
-      {ctx.role !== "member" && <div className="grid gap-5 lg:grid-cols-2">
+      {ctx.role !== "member" && <div className="grid gap-5 lg:grid-cols-1">
         <article className="rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="mb-4 text-xl font-bold">{t.assigned}</h2>
           {data.scopeError ? <p role="alert" className="text-amber-800">{t.scopeError}</p> : data.projects.length === 0 ?
            <p className="text-slate-600">{t.empty}</p> : <ul className="divide-y divide-slate-100">{data.projects.map(p => <li key={p.id} className="py-3"><p className="font-semibold">{p.title}</p><p className="text-sm text-slate-600">{p.status}</p></li>)}</ul>}
         </article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="mb-4 text-xl font-bold">{t.reports}</h2>
-          {data.scopeError ? <p role="alert" className="text-amber-800">{t.scopeError}</p> : data.reports.length === 0 ?
-           <p className="text-slate-600">{t.empty}</p> : <ul className="divide-y divide-slate-100">{data.reports.map(r => <li key={r.id} className="py-3"><p className="font-semibold">{r.title}</p><p className="text-sm text-slate-600">{r.status}</p></li>)}</ul>}
-        </article>
         <p className="text-sm text-slate-600 lg:col-span-2">{t.limited}</p>
       </div>}
+      {advanced}
       <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>
       {ctx.role==="ambassador"&&!data.scopeError&&data.projects.length>0&&<DraftForm locale={locale} projects={data.projects} status={feedback.draft}/>}
       <div className="flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
@@ -64,7 +63,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         <Link href={"/"+locale+"/elearning"}>{t.learning}</Link>
         <Link href={portalPath(locale,ctx.role)}>{t[ctx.role]}</Link>
       </div>
-      <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">{t.setupPending}</p>
+
     </div>
   </section>;
 }

@@ -58,7 +58,7 @@ export async function loadDashboard(ctx: Allowed) {
   if (!ids.length) return { counts, projects: [], reports: [], scopeError: false };
   const [projects, reports] = await Promise.all([
     supabase.from("projects").select("id,title,status").in("id", ids).order("title"),
-    supabase.from("mission_reports").select("id,project_id,title,status,updated_at").in("project_id", ids).order("updated_at", { ascending: false }).limit(25),
+    supabase.from("mission_reports").select("id,project_id,title,body,author_id,status,updated_at").in("project_id", ids).order("updated_at", { ascending: false }).limit(25),
   ]);
   return { counts, projects: projects.data ?? [], reports: reports.data ?? [], scopeError: Boolean(projects.error || reports.error) };
 }
