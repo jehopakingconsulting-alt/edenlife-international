@@ -1,3 +1,4 @@
+import ReferralHint from "@/components/ReferralHint";
 import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Users, ShieldCheck, Handshake, Globe2 } from "lucide-react";
@@ -47,7 +48,7 @@ export default async function AmbassadorsPage() {
       <section className="bg-[linear-gradient(120deg,#062b58,#1267b1)] px-6 py-20 text-white">
         <div className="mx-auto max-w-5xl">
           <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-200">{t.eyebrow}</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1>
+          <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1><ReferralHint locale={locale}/>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-blue-50">{t.body}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a href={`mailto:contact@edenlifeintl.org?subject=${encodeURIComponent(t.subject)}`} className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</a>

@@ -24,9 +24,9 @@ async function shrink(file:File){
   throw Error();
  }finally{bitmap.close()}
 }
-export default function PrivateFiles({locale,folder}:{locale:Locale;folder:string}){
+export default function PrivateFiles({locale,folder,refresh}:{locale:Locale;folder:string;refresh?:()=>Promise<void>}){
  const t=words[locale];
- const enabled=process.env.NEXT_PUBLIC_EDENLIFE_MEDIA_PILOT==="true"&&process.env.NEXT_PUBLIC_SUPABASE_URL==="https://qudimkxtwsckbggugvrn.supabase.co";
+ const enabled=!!refresh&&/^[a-f0-9-]{36}$/.test(folder)&&process.env.NEXT_PUBLIC_SUPABASE_URL==="https://qudimkxtwsckbggugvrn.supabase.co";
  const [items,set]=useState<Item[]>([]),[busy,wait]=useState(false),[errors,fail]=useState(0),[saved,done]=useState(0);
  async function select(files:File[]){
   wait(true);done(0);const next=[...items];let bad=Math.max(0,files.length-14);
@@ -45,7 +45,7 @@ export default function PrivateFiles({locale,folder}:{locale:Locale;folder:strin
   try{
    const db=createClient(),{data:{user}}=await db.auth.getUser();
    if(!user)throw Error();
-   const dir=user.id+"/"+folder,store=db.storage.from(mediaBucket);
+   const dir=folder,store=db.storage.from(mediaBucket);
    const result=await store.list(dir,{limit:15});if(result.error)throw Error();
    const taken=result.data.map(f=>f.name);
    for(const x of items){
@@ -53,7 +53,7 @@ export default function PrivateFiles({locale,folder}:{locale:Locale;folder:strin
     const result=await store.upload(dir+"/"+slot,x.blob,{contentType:x.blob.type,cacheControl:"0",upsert:false});
     if(!result.error){taken.push(slot);kept.splice(kept.indexOf(x),1)}
    }
-  }catch{}finally{done(items.length-kept.length);fail(kept.length);set(kept);wait(false)}
+  }catch{}finally{await refresh?.();done(items.length-kept.length);fail(kept.length);set(kept);wait(false)}
  }
  return <details className="my-4 min-w-0 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900">
  <summary className="cursor-pointer font-bold text-blue-900">{t[0]} · {items.length}/14</summary>

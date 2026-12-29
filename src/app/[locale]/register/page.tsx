@@ -1,4 +1,5 @@
 "use client";
+import ReferralHint from "@/components/ReferralHint";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useState } from "react";
@@ -32,7 +33,7 @@ export default function RegisterPage(){
  const field=(label:string,value:string,set:(v:string)=>void,type:string,autocomplete:string,maxLength?:number)=><label className="block text-sm font-semibold">{label}<input type={type} value={value} onChange={e=>set(e.target.value)} required maxLength={maxLength} minLength={type==="password"?12:undefined} autoComplete={autocomplete} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>;
  return <section className="mx-auto max-w-lg px-6 py-16">
    <div className="rounded-2xl border border-slate-200 bg-white p-7">
-     <h1 className="text-2xl font-bold">{t.title}</h1>
+     <h1 className="text-2xl font-bold">{t.title}</h1><ReferralHint locale={locale}/>
      <p className="mt-3 text-sm text-slate-600">{t.note}</p>
      {!enabled?<p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{t.pending}</p>:sent?<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.success}</p>:<form onSubmit={submit} className="mt-6 space-y-4">
        {error&&<p role="alert" className="text-red-700">{t.error}</p>}

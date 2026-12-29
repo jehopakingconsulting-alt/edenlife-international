@@ -58,6 +58,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         </article>
         <p className="text-sm text-slate-600 lg:col-span-2">{t.limited}</p>
       </div>}
+      <Link className="inline-flex rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white" href={`/${locale}/dashboard/media`}>{{fr:"Centre de médias privé",en:"Private media center",es:"Centro de medios privado"}[locale]} →</Link>
       {advanced}
       <PrivateFiles locale={locale} folder="profile"/>
       <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>

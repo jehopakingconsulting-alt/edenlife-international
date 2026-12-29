@@ -1,5 +1,5 @@
 export const IMAGE_MAX=400000,VIDEO_MAX=4000000;
-export const mediaBucket="edenlife-v2-media";
+export const mediaBucket="edenlife-media-pilot";
 export function allowedType(type:string,size:number){
  if(!Number.isSafeInteger(size)||size<=0)return null;
  if(["image/jpeg","image/png","image/webp"].includes(type)&&size<=10000000)return "image";
