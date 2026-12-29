@@ -1,3 +1,5 @@
+import InstitutionDesk from "@/components/InstitutionDesk";
+import {period,priorities} from "@/lib/portal/dc08k";
 import PrivateFiles from "@/components/PrivateFiles";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
@@ -12,7 +14,7 @@ import { publicCatalog, memberActivities, institutionalDetails } from "@/lib/por
 
 export const dynamic = "force-dynamic";
 
-export default async function SpacePage({ params,searchParams }: {params: Promise<{locale: string; space: string}>; searchParams: Promise<{profile?:string;draft?:string;activity?:string;workflow?:string;governance?:string}>}) {
+export default async function SpacePage({ params,searchParams }: {params: Promise<{locale: string; space: string}>; searchParams: Promise<{month?:string;country?:string;profile?:string;draft?:string;activity?:string;workflow?:string;governance?:string}>}) {
   const p = await params;
   const locale = localeOf(p.locale);
   const t = portalCopy(locale);
@@ -23,10 +25,8 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   if (ctx.state === "mfa") redirect("/" + locale + "/security");
   if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
   if (!canOpenSpace(ctx.role,p.space)) notFound();
-  const data = await loadDashboard(ctx);
-  const checkpoint = await ctx.supabase.rpc("dc08d_context");
-  const checkpointAllowed = !checkpoint.error && checkpoint.data?.allowed === true;
   const feedback=await searchParams;
+  const [data,desk]=await Promise.all([loadDashboard(ctx),priorities(ctx,period(feedback.month),feedback.country)]);
   const advanced=ctx.role==="member"?<MemberRecords locale={locale} data={await memberActivities(ctx)} status={feedback.activity}/>:<InstitutionalWorkflow locale={locale} role={ctx.role} userId={ctx.userId} reports={data.reports} projects={data.projects} data={await institutionalDetails(ctx,data.projects.map(p=>p.id))} workflowStatus={feedback.workflow} governanceStatus={feedback.governance}/>;
   const name = [ctx.profile.firstName, ctx.profile.lastName].filter(Boolean).join(" ");
   const labels = [t.myDonations,t.myEvents,t.myCourses,t.myCertificates];
@@ -40,6 +40,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         </div>
         <p className="mt-5 max-w-3xl text-blue-100">{roleDescription(locale,ctx.role)}</p>
       </div>
+      <InstitutionDesk locale={locale} data={desk}/>
       <div>
         <h2 className="mb-4 text-xl font-bold">{t.own}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -58,15 +59,12 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
         </article>
         <p className="text-sm text-slate-600 lg:col-span-2">{t.limited}</p>
       </div>}
-      <Link className="inline-flex rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white" href={`/${locale}/dashboard/media`}>{{fr:"Centre de médias privé",en:"Private media center",es:"Centro de medios privado"}[locale]} →</Link>
       {advanced}
       <PrivateFiles locale={locale} folder="profile"/>
       <ProfileForm locale={locale} profile={ctx.profile} status={feedback.profile}/>
       {ctx.role==="ambassador"&&!data.scopeError&&data.projects.length>0&&<DraftForm locale={locale} projects={data.projects} status={feedback.draft}/>}
       {ctx.role==="ambassador"&&<PrivateFiles locale={locale} folder="mission"/>}
       <div className="flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
-        <Link href={"/"+locale+"/dashboard/governance"}>{locale==="fr"?"Activer un mandat / gouvernance":locale==="es"?"Activar mandato / gobernanza":"Activate appointment / governance"}</Link>
-        {checkpointAllowed && <Link href={"/"+locale+"/dashboard/checkpoint"}>EDENLIFE CHECKPOINT</Link>}
         <Link href={"/"+locale+"/events"}>{t.events}</Link>
         <Link href={"/"+locale+"/elearning"}>{t.learning}</Link>
         <Link href={portalPath(locale,ctx.role)}>{t[ctx.role]}</Link>
