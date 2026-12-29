@@ -1,4 +1,5 @@
 "use client";
+import {Replacement} from "../governance/Identity";
 import {useActionState,useState} from "react";
 import {manage} from "./actions";
 import type {Locale} from "@/lib/portal/access";
@@ -7,7 +8,7 @@ fr:["Poste","Identifiant du compte (UUID)","Générer un code","Invitation en at
 en:["Position","Account ID (UUID)","Generate code","Pending invitation","Active appointment","Reason for revocation","Revoke","Request denied. Refresh the register.","Send privately. Expires on","Hide","Saved","Available","Confirm revocation"],
 es:["Cargo","ID de cuenta (UUID)","Generar código","Invitación pendiente","Mandato activo","Motivo de revocación","Revocar","Solicitud denegada. Actualice el registro.","Envíe en privado. Vence el","Ocultar","Guardado","Disponible","Confirmar revocación"]};
 export type Seat={id:string;code:string;title:string;kind:"issue"|"invite"|"mandate";user?:string;expires?:string};
-export default function Seats({locale,rows}:{locale:Locale;rows:Seat[]}){
+export default function Seats({locale,rows,replacement}:{locale:Locale;rows:Seat[];replacement:boolean}){
  const t=labels[locale], [state,action,busy]=useActionState(manage.bind(null,locale),{status:""});
  const [hidden,setHidden]=useState(false);
  return <div className="space-y-3">
@@ -22,6 +23,6 @@ export default function Seats({locale,rows}:{locale:Locale;rows:Seat[]}){
  {s.kind==="issue"?<label>{t[1]}<input required minLength={36} maxLength={36} name="user" className="block w-full rounded-lg border p-2"/></label>:<>
  <label>{t[5]}<input required name="reason" maxLength={500} className="block w-full rounded-lg border p-2"/></label>
  <label><input type="checkbox" required/> {t[12]}</label></>}
- <button disabled={busy} className={"rounded-xl p-3 font-semibold text-white disabled:opacity-50 "+(s.kind==="issue"?"bg-blue-900":"bg-red-800")}>{s.kind==="issue"?t[2]:t[6]}</button></form></details>)}
+ <button disabled={busy} className={"rounded-xl p-3 font-semibold text-white disabled:opacity-50 "+(s.kind==="issue"?"bg-blue-900":"bg-red-800")}>{s.kind==="issue"?t[2]:t[6]}</button></form>{replacement&&s.kind==="mandate"&&<Replacement locale={locale} id={s.id} office={false}/>}</details>)}
  </div>
 }

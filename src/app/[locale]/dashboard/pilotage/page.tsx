@@ -1,3 +1,4 @@
+import {identityPreview} from "@/lib/portal/dc08m";
 import ExecutiveMap from "@/components/ExecutiveMap";
 import {rows,words as labels,decisions,type Row} from "@/lib/portal/dc08l";
 import PrivateFiles from "@/components/PrivateFiles";
@@ -105,7 +106,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  <form className="my-4 grid gap-3 sm:grid-cols-2 sm:items-end"><input type="hidden" name="country" value={country}/><input type="hidden" name="month" value={month}/>
  <label>{t[19]}<select name="unit" defaultValue={unit} className={field}>{units?.data?.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="rounded-xl border p-2">{t[5]}</button></form>
  {!seatError&&seats.length>0&&<dl className="my-4 grid gap-2 sm:grid-cols-3">{["issue","invite","mandate"].map((kind,i)=><div key={kind} className="rounded-xl bg-slate-50 p-3"><dt>{l[25+i]}</dt><dd className="text-2xl font-bold">{seats.filter(x=>x.kind===kind).length}</dd></div>)}</dl>}
- {seatError?<p role="alert">{t[22]}</p>:seats.length?<Seats key={unit} locale={locale} rows={seats}/>:<p>{t[27]}</p>}</section>}
+ {seatError?<p role="alert">{t[22]}</p>:seats.length?<Seats replacement={identityPreview()} key={unit} locale={locale} rows={seats}/>:<p>{t[27]}</p>}</section>}
  {issuer&&<section className={card}><h2 className="text-xl font-bold">{l[28]}</h2>
  {journal?.error?<p role="alert">{l[33]}</p>:!journal?.data?.length?<p>{l[29]}</p>:<ol className="mt-3 divide-y">{journal.data.map((entry,i)=><li key={i} className="flex flex-wrap justify-between gap-2 py-3">
  <strong>{decisions[entry.action]?.[["fr","en","es"].indexOf(locale)]??"—"}</strong>
