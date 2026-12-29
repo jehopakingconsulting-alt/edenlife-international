@@ -15,6 +15,8 @@ for(const name of ["access","dc08h","dc08d-model"])mocks["@/lib/portal/"+name]=l
 const {overview,pages}=mocks["@/lib/portal/dc08h"];
 mocks["./actions"]=load(root+"actions.ts");
 mocks["./Seats"]=load(root+"Seats.tsx");
+mocks["@/lib/portal/dc08l"]=mocks["../lib/portal/dc08l"]=load("src/lib/portal/dc08l.ts");
+mocks["@/components/ExecutiveMap"]=load("src/components/ExecutiveMap.tsx");
 const page=load(root+"page.tsx").default;
 const id=n=>"12345678-1234-4234-8234-"+String(n).padStart(12,"0");
 const ht=id(1),other=id(2),uid=id(3),unit=id(4);

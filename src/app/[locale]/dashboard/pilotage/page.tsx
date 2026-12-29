@@ -1,3 +1,5 @@
+import ExecutiveMap from "@/components/ExecutiveMap";
+import {rows,words as labels,decisions,type Row} from "@/lib/portal/dc08l";
 import PrivateFiles from "@/components/PrivateFiles";
 import Link from "next/link";
 import {redirect} from "next/navigation";
@@ -47,7 +49,13 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
   supervisor?db.rpc("dc08e_report_overview",{p_country:country,p_period}):null,
   issuer?db.from("dc08_units").select("id,name,level").eq("country_id",country).order("level").order("name"):null
  ]);
- const failed=[offices,metrics,reports,units].some(x=>x?.error);
+ const l=labels[locale];
+ const journal=issuer?await db.from("dc08_audit").select("action,happened_at").eq("country_id",country).order("happened_at",{ascending:false}).limit(20):null;
+ let failed=[offices,metrics,reports,units].some(x=>x?.error||(x?.data?.length??0)>=1000);
+ let indicators:Row[]=[];
+ if(supervisor&&!failed){
+  try{indicators=rows(reports?.data??[],metrics?.data??[])}catch{failed=true}
+ }
  const totals=overview((metrics?.data??[]) as Region[],(reports?.data??[]) as Report[],(offices?.data??[]) as Office[],country);
  const unit=units?.data?.find(u=>u.id===query.unit)?.id??units?.data?.[0]?.id;
  const seats:Seat[]=[];
@@ -81,6 +89,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  <button className="rounded-xl bg-blue-900 p-3 font-bold text-white">{t[5]}</button></form>
  {failed&&<p role="alert" className={card}>{t[22]}</p>}
  {supervisor&&!failed&&<>
+ {indicators.length>0&&<ExecutiveMap key={month+country} locale={locale} country={country} month={month} list={indicators}/>}
  <div className="grid gap-3 sm:grid-cols-3">
  {reports?.data?.length>0&&<section className={card}><h2>{t[6]}</h2><strong className="text-3xl text-blue-900">{number(totals.received)} / {number(totals.expected)}</strong>{!totals.expected&&<p>{t[21]}</p>}</section>}
  {!!totals.regions.length&&<><section className={card}><h2>{t[7]}</h2><strong className="text-3xl text-amber-800">{number(totals.queue)}</strong></section>
@@ -95,7 +104,12 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  {issuer&&<section className={card}><h2 className="text-xl font-bold">{t[18]}</h2>
  <form className="my-4 grid gap-3 sm:grid-cols-2 sm:items-end"><input type="hidden" name="country" value={country}/><input type="hidden" name="month" value={month}/>
  <label>{t[19]}<select name="unit" defaultValue={unit} className={field}>{units?.data?.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="rounded-xl border p-2">{t[5]}</button></form>
+ {!seatError&&seats.length>0&&<dl className="my-4 grid gap-2 sm:grid-cols-3">{["issue","invite","mandate"].map((kind,i)=><div key={kind} className="rounded-xl bg-slate-50 p-3"><dt>{l[25+i]}</dt><dd className="text-2xl font-bold">{seats.filter(x=>x.kind===kind).length}</dd></div>)}</dl>}
  {seatError?<p role="alert">{t[22]}</p>:seats.length?<Seats key={unit} locale={locale} rows={seats}/>:<p>{t[27]}</p>}</section>}
+ {issuer&&<section className={card}><h2 className="text-xl font-bold">{l[28]}</h2>
+ {journal?.error?<p role="alert">{l[33]}</p>:!journal?.data?.length?<p>{l[29]}</p>:<ol className="mt-3 divide-y">{journal.data.map((entry,i)=><li key={i} className="flex flex-wrap justify-between gap-2 py-3">
+ <strong>{decisions[entry.action]?.[["fr","en","es"].indexOf(locale)]??"—"}</strong>
+ <time dateTime={entry.happened_at}>{new Date(entry.happened_at).toLocaleString(locale,{timeZone:"UTC"})} UTC</time></li>)}</ol>}</section>}
  <PrivateFiles locale={locale} folder="pilotage"/>
  </div></main>
 }
