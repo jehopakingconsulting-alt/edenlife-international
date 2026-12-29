@@ -63,6 +63,7 @@ export default async function Personnel({params,searchParams}:{params:Promise<{l
  <BadgeQR url={cardURL(locale,card.badge)} label={t[13]}/></article>
  <div className="space-y-4 print:hidden"><p>{t[12]} · {card.renewals}</p>
  <Print locale={locale}/>
+ {(card.can_open||card.area.startsWith("level"))&&<Link className="block rounded-xl border bg-white p-4 font-semibold text-blue-900" href={"/"+locale+"/dashboard/office?badge="+card.badge}>{locale==="fr"?"Préparer un document":locale==="en"?"Prepare a document":"Preparar un documento"} →</Link>}
  {card.can_renew&&card.ends&&<Renewal locale={locale} badge={card.badge} current={card.ends}/>}
  {card.can_open&&<Evidence locale={locale} badge={card.badge} own={card.own}/>}</div></div>:<p role="alert">{t[6]}</p>:
  <>
