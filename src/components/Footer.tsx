@@ -24,7 +24,7 @@ export function Footer(){
  <Newsletter locale={l}/>
  <div className="grid gap-9 lg:grid-cols-[1.25fr_1.7fr_1.2fr]">
  <div><a href={"/"+l} className="inline-block rounded-xl bg-white px-4 py-2">
- <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={176} height={76} className="h-16 w-auto"/></a>
+ <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={158} height={64} className="h-16 w-auto"/></a>
  <p className="my-3 font-bold text-sky-300">{f("slogan")}</p>
  <p className="max-w-sm leading-6">{f("description")}</p></div>
  <div className="grid min-[420px]:grid-cols-2 gap-4">{groups.map((links,i)=><nav aria-label={t[i]} key={t[i]}>

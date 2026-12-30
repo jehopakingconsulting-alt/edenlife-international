@@ -270,8 +270,8 @@ export default function DonatePage() {
                 <Image
                   src="/logo-edenlife.png"
                   alt="EDENLIFE International"
-                  width={140}
-                  height={42}
+                  width={79}
+                  height={32}
                   className="h-8 w-auto"
                 />
               </div>

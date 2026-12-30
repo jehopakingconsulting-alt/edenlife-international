@@ -37,7 +37,7 @@ export default function LoginPage() {
   }
   return <section className="min-h-[65vh] bg-slate-50 px-6 py-14">
     <div className="mx-auto max-w-md">
-      <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={180} height={55} className="mx-auto h-12 w-auto"/>
+      <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={119} height={48} className="mx-auto h-12 w-auto"/>
       <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-8">
         <h1 className="text-2xl font-bold">{recovery?t.forgot:t.title}</h1><p className="mt-2 text-slate-600">{t.subtitle}</p>
         {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{recovery?{fr:"Demande impossible pour le moment. Réessayez plus tard.",en:"Unable to request a reset. Please try later.",es:"No se pudo solicitar el cambio. Inténtelo más tarde."}[locale]:t.error}</p>}
