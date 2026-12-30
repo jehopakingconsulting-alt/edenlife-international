@@ -1,3 +1,4 @@
+import {notifyContact} from "@/lib/edenMail";
 import {countries} from "@/lib/portal/countries";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -69,7 +70,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The message could not be stored. Please contact EDENLIFE directly." }, { status: 503 });
     }
 
-    return NextResponse.json({ success: true });
+    const delivery=await notifyContact(Boolean(partner),email.trim(),[
+      first_name.trim()+" "+last_name.trim(),email.trim(),phone,country,subject,message.trim()
+    ].filter(Boolean).join("\n"));
+    return NextResponse.json({ success: true,delivery });
   } catch {
     return NextResponse.json({ error: "Invalid request. Please review the form and try again." }, { status: 400 });
   }

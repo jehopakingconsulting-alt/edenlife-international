@@ -1,51 +1,44 @@
 "use client";
-import CountryPicker from "@/components/CountryPicker";
+import {useLocale} from "next-intl";
+import {useState} from "react";
+import {localeOf} from "@/lib/portal/access";
+import {useFormReady} from "@/components/useFormReady";
 import ReferralHint from "@/components/ReferralHint";
-import Link from "next/link";
-import { useLocale } from "next-intl";
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { localeOf } from "@/lib/portal/access";
-
+const departments=[["ARTIBONITE","Artibonite"],["CENTRE","Centre"],["GRAND_ANSE","Grand’Anse"],["NIPPES","Nippes"],["NORD","Nord"],["NORD_EST","Nord-Est"],["NORD_OUEST","Nord-Ouest"],["OUEST1","Ouest 1"],["OUEST2","Ouest 2"],["SUD","Sud"],["SUD_EST","Sud-Est"]];
 const copy={
- fr:{title:"Inscription",pending:"Les inscriptions publiques seront ouvertes après validation des conditions d’utilisation, de la confidentialité et du service de messagerie.",login:"Retour à la connexion",first:"Prénom",last:"Nom",email:"Adresse électronique",password:"Mot de passe (12 caractères minimum)",confirm:"Confirmer le mot de passe",terms:"J’ai lu et accepté les conditions d’utilisation et la politique de confidentialité.",submit:"Créer un compte",note:"Tout nouveau compte reçoit uniquement le rôle membre. Les rôles institutionnels exigent une attribution distincte.",success:"Si l’inscription peut être traitée, vous recevrez les instructions de confirmation.",error:"Vérifiez les informations et réessayez.",termsLink:"Conditions d’utilisation",privacy:"Confidentialité"},
- en:{title:"Registration",pending:"Public registration will open after the terms of use, privacy policy and email service have been approved.",login:"Back to sign in",first:"First name",last:"Last name",email:"Email address",password:"Password (at least 12 characters)",confirm:"Confirm password",terms:"I have read and accepted the terms of use and privacy policy.",submit:"Create an account",note:"New accounts receive only the member role. Institutional roles require separate assignment.",success:"If registration can be processed, you will receive confirmation instructions.",error:"Check the information and try again.",termsLink:"Terms of use",privacy:"Privacy"},
- es:{title:"Registro",pending:"El registro público se abrirá tras aprobar las condiciones de uso, la privacidad y el servicio de correo.",login:"Volver al inicio de sesión",first:"Nombre",last:"Apellido",email:"Correo electrónico",password:"Contraseña (mínimo 12 caracteres)",confirm:"Confirmar contraseña",terms:"He leído y aceptado las condiciones de uso y la política de privacidad.",submit:"Crear cuenta",note:"Las nuevas cuentas reciben únicamente el rol de miembro. Los roles institucionales requieren asignación separada.",success:"Si el registro se puede procesar, recibirá instrucciones de confirmación.",error:"Verifique los datos e inténtelo de nuevo.",termsLink:"Condiciones de uso",privacy:"Privacidad"}
-} as const;
-function approvedLink(value: string | undefined): string | null {
-  if(!value)return null;
-  try{const url=new URL(value);return url.protocol==="https:"?url.href:null;}catch{return null;}
-}
-export default function RegisterPage(){
- const locale=localeOf(useLocale()), t=copy[locale];
- const termsUrl=approvedLink(process.env.NEXT_PUBLIC_EDENLIFE_TERMS_URL),privacyUrl=approvedLink(process.env.NEXT_PUBLIC_EDENLIFE_PRIVACY_URL);
- const enabled=process.env.NEXT_PUBLIC_EDENLIFE_SIGNUP_ENABLED==="true"&&Boolean(termsUrl&&privacyUrl);
- const [first,setFirst]=useState(""),[last,setLast]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[terms,setTerms]=useState(false),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState(false);
- async function submit(e:React.FormEvent){
-   e.preventDefault();const country_iso=String(new FormData(e.currentTarget as HTMLFormElement).get("country")??"");if(!country_iso||!enabled||busy)return;setError(false);
-   if(!terms||!first.trim()||!last.trim()||password.length<12||password!==confirm){setError(true);return;}
-   setBusy(true);
-   try{
-     const {error}=await createClient().auth.signUp({email:email.trim(),password,options:{data:{first_name:first.trim(),last_name:last.trim(),user_type:"member",country_iso},emailRedirectTo:window.location.origin+"/api/auth/callback?locale="+locale}});
-     if(error)throw error;
-     setSent(true);setPassword("");setConfirm("");
-   }catch{setError(true);}finally{setBusy(false);}
- }
- const field=(label:string,value:string,set:(v:string)=>void,type:string,autocomplete:string,maxLength?:number)=><label className="block text-sm font-semibold">{label}<input type={type} value={value} onChange={e=>set(e.target.value)} required maxLength={maxLength} minLength={type==="password"?12:undefined} autoComplete={autocomplete} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>;
- return <section className="mx-auto max-w-lg px-6 py-16">
-   <div className="rounded-2xl border border-slate-200 bg-white p-7">
-     <h1 className="text-2xl font-bold">{t.title}</h1><ReferralHint locale={locale}/>
-     <p className="mt-3 text-sm text-slate-600">{t.note}</p>
-     {!enabled?<p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{t.pending}</p>:sent?<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.success}</p>:<form onSubmit={submit} className="mt-6 space-y-4">
-       {error&&<p role="alert" className="text-red-700">{t.error}</p>}
-       {field(t.first,first,setFirst,"text","given-name",80)}{field(t.last,last,setLast,"text","family-name",80)}
-       <label className="block text-sm font-semibold">{{fr:"Pays de résidence",en:"Country of residence",es:"País de residencia"}[locale]}<CountryPicker locale={locale} code required/></label>
-       {field(t.email,email,setEmail,"email","email",254)}{field(t.password,password,setPassword,"password","new-password")}{field(t.confirm,confirm,setConfirm,"password","new-password")}
-       <div className="text-sm"><a href={termsUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.termsLink}</a> · <a href={privacyUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.privacy}</a></div>
-       <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)}/>{t.terms}</label>
-       <button disabled={busy} className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{t.submit}</button>
-     </form>}
-     <Link href={"/"+locale+"/login"} className="mt-6 inline-block text-sm font-semibold text-blue-700">{t.login}</Link>
-   </div>
- </section>;
+ fr:["Devenir membre","Choisissez votre coordination de rattachement en Haïti. Le CD ou le SDRH de ce département examinera votre demande. Le dépôt ne crée pas de compte.","Nom complet","Adresse courriel","Ville ou commune","Coordination départementale","Choisir un département","J’accepte que mes renseignements soient utilisés par EDENLIFE International pour étudier ma demande et me contacter.","Envoyer ma demande","Demande reçue. Elle reste en attente de validation départementale.","Envoi impossible. Vérifiez les champs ou réessayez plus tard.","Vous avez déjà un compte ? Se connecter","Pour une autre zone géographique, contactez-nous."],
+ en:["Become a member","Select your department in Haiti. Its CD or SDRH will review your request. Submitting this form does not create an account.","Full name","Email address","City or municipality","Department","Choose a department","I agree that EDENLIFE International may use my details to assess my application and contact me.","Submit application","Request received. Departmental approval is pending.","Unable to submit. Check your details or try later.","Already registered? Sign in","Contact us for other regions."],
+ es:["Ser miembro","Seleccione su departamento en Haití. El CD o el SDRH de ese departamento revisará su solicitud. Este formulario no crea una cuenta.","Nombre completo","Correo electrónico","Ciudad o municipio","Departamento","Elija un departamento","Acepto que EDENLIFE International utilice mis datos para evaluar mi solicitud y contactarme.","Enviar solicitud","Solicitud recibida. Pendiente de aprobación departamental.","No se pudo enviar. Revise los datos o inténtelo más tarde.","¿Ya tiene una cuenta? Iniciar sesión","Contáctenos para otras regiones."]
+};
+export default function Register(){
+ const locale=localeOf(useLocale()),t=copy[locale],ready=useFormReady();
+ const [state,set]=useState("idle");
+ const field="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-normal";
+ return <section className="bg-slate-50 px-3 py-12"><div className="mx-auto max-w-xl rounded-3xl border border-sky-100 bg-white p-5 shadow-sm sm:p-9">
+ <p className="text-xs font-bold tracking-widest text-sky-700">EDENLIFE INTERNATIONAL</p>
+ <h1 className="mt-3 text-3xl font-extrabold text-blue-950">{t[0]}</h1><ReferralHint locale={locale}/>
+ <p className="my-5 leading-7 text-slate-600">{t[1]}</p>
+ {state==="done"?<p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{t[9]}</p>:
+ <form method="post" onSubmit={async e=>{
+  e.preventDefault();if(state==="busy")return;
+  const data=new FormData(e.currentTarget);set("busy");
+  try{
+   const r=await fetch("/api/membership",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({...Object.fromEntries(data),locale,consent:data.has("consent")})});
+   set(r.ok&&(await r.json()).accepted?"done":"error");
+  }catch{set("error")}
+ }}>
+ <fieldset disabled={!ready||state==="busy"} className="min-w-0 space-y-5 text-sm font-semibold">
+ {["name","email","city"].map((k,i)=><label key={k} className="block">{t[i+2]} *
+ <input className={field} name={k} required minLength={2} maxLength={[150,254,100][i]} autoComplete={["name","email","address-level2"][i]} type={i===1?"email":"text"}/></label>)}
+ <label className="block">{t[5]} *<select required name="department" className={field}>
+ <option value="">{t[6]}</option>{departments.map(([code,name])=><option key={code} value={code}>{name}</option>)}</select></label>
+ <label className="flex gap-3 font-normal"><input type="checkbox" required name="consent" className="mt-1 size-4 shrink-0"/>{t[7]}</label>
+ <input hidden name="website" autoComplete="off"/>
+ {state==="error"&&<p role="alert" className="text-red-800">{t[10]}</p>}
+ <button className="min-h-12 w-full rounded-full bg-[#1267b1] px-4 py-3 font-bold text-white disabled:opacity-60">{state==="busy"?"…":t[8]}</button>
+ </fieldset></form>}
+ <a className="mt-6 block text-sm font-bold text-blue-800 underline" href={"/"+locale+"/login"}>{t[11]}</a>
+ <a className="mt-3 block text-sm text-blue-800 underline" href={"/"+locale+"/contact"}>{t[12]}</a>
+ </div></section>
 }

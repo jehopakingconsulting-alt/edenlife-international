@@ -26,6 +26,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   if (ctx.state === "mfa") redirect("/" + locale + "/security");
   if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
   if (!canOpenSpace(ctx.role,p.space)) notFound();
+  const canReview=(await ctx.supabase.rpc("dc11_review")).data?.units?.length>0;
   const compliance=identityPreview()&&(await ctx.supabase.rpc("dc09d_register",{op:"access",p:{}})).data===true;
   const feedback=await searchParams;
   const [data,desk]=await Promise.all([loadDashboard(ctx),priorities(ctx,period(feedback.month),feedback.country)]);
@@ -34,6 +35,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   const labels = [t.myDonations,t.myEvents,t.myCourses,t.myCertificates];
   return <section className="min-h-[65vh] bg-slate-50 px-3 py-6 sm:px-5 sm:py-10">
     <div className="mx-auto max-w-6xl min-w-0 space-y-7 [overflow-wrap:anywhere]">
+      {canReview&&<Link href={"/"+locale+"/dashboard/adhesions"} className="block rounded-xl bg-sky-100 p-4 font-bold text-blue-950">{{fr:"Demandes d’adhésion",en:"Membership requests",es:"Solicitudes de afiliación"}[locale]} →</Link>}
       <div className="rounded-3xl bg-[#07366d] p-4 text-white sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div><p className="font-semibold text-sky-200">{t[ctx.role]}</p>
