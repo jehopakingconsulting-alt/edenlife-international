@@ -12,7 +12,7 @@ export async function pastorAction(localeInput:string,form:FormData){
  if(op==="apply"){
   const unit=form.get("unit"),church=String(form.get("church")??"").trim();
   if(uuid(unit)&&church.length>0&&church.length<=180&&form.get("consent")==="yes"){
-   const r=await ctx.supabase.rpc("dc08e_pastor_apply",{p_unit:unit,p_church:church,p_consent:true});error=!!r.error;
+   const r=await ctx.supabase.rpc("dc08x_pastor_apply",{p_residence:String(form.get("country")??""),p_unit:unit,p_church:church,p_consent:true});error=!!r.error;
   }
  }else if(op==="withdraw"){
   const id=form.get("id"),version=Number(form.get("version"));

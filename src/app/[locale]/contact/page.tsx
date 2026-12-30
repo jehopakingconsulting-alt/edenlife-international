@@ -1,12 +1,14 @@
 "use client";
 
+import CountryPicker from "@/components/CountryPicker";
 import { useState, type FormEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Mail, Phone, MapPin, Send, Building2, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function ContactPage() {
   const t = useTranslations("contact");
-  const locale = useLocale();
+  const locale = useLocale() as "fr"|"en"|"es";
+  const [country,choose]=useState("");
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState("");
@@ -28,11 +30,11 @@ export default function ContactPage() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({...form,country}),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || copy.error);
-      setStatus("success");
+      setStatus("success");choose("");
       setForm({ first_name: "", last_name: "", email: "", phone: "", subject: "", message: "", website: "" });
     } catch (err) {
       setStatus("error");
@@ -74,6 +76,9 @@ export default function ContactPage() {
                   <input type="tel" maxLength={40} autoComplete="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className={fieldClass+" mt-2"}/>
                 </label>
               </div>
+              <label className="block text-sm font-semibold text-slate-700">{{fr:"Pays ou territoire concerné",en:"Country or territory concerned",es:"País o territorio correspondiente"}[locale]}
+                <CountryPicker key={status==="success"?"sent":"entry"} locale={locale} code onPick={choose} required/>
+              </label>
               <label className="block text-sm font-semibold text-slate-700">{t("subject")}
                 <input maxLength={160} value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})} className={fieldClass+" mt-2"}/>
               </label>
@@ -85,6 +90,7 @@ export default function ContactPage() {
               </div>
               {status === "success" && <p role="status" className="flex items-start gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-800"><CheckCircle2 size={19} className="shrink-0"/>{copy.success}</p>}
               {status === "error" && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800"><AlertCircle size={19} className="shrink-0"/>{error || copy.error}</p>}
+              {country&&status!=="success"&&<a className="block font-semibold text-blue-800 underline" href={"mailto:contact@edenlifeintl.org?subject="+encodeURIComponent("["+country+"] "+form.subject)+"&body="+encodeURIComponent([form.first_name+" "+form.last_name,form.email,form.phone,country,form.message].join("\n"))}>{{fr:"Préparer le courriel dans ma messagerie",en:"Draft an email in my email app",es:"Preparar el mensaje en mi correo"}[locale]}</a>}
               <button disabled={submitting} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1267b1] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0a4d8e] disabled:cursor-not-allowed disabled:opacity-60">
                 {submitting ? <Loader2 className="animate-spin" size={18}/> : <Send size={17}/>}
                 {submitting ? copy.sending : t("send")}

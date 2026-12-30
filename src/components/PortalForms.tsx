@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import { saveProfile, saveReportDraft } from "@/lib/portal/actions";
 import type { Locale } from "@/lib/portal/access";
 const labels={
@@ -17,7 +18,7 @@ export function ProfileForm({locale,profile,status}:{locale:Locale;profile:{firs
   <h2 className="mb-4 text-xl font-bold">{t.profile}</h2>
   <Feedback locale={locale} status={status}/>
   <form action={saveProfile.bind(null,locale)} className="mt-4 space-y-4">
-    <div className="grid gap-4 sm:grid-cols-2">{fields.map(([key,label,value,limit,required])=><label key={key} className="block text-sm font-semibold">{label}<input name={key} defaultValue={value} maxLength={limit} required={required} className={inputClass}/></label>)}</div>
+    <div className="grid gap-4 sm:grid-cols-2">{fields.map(([key,label,value,limit,required])=>key==="country"?<label key={key} className="block text-sm font-semibold">{label}<CountryPicker locale={locale} initial={value}/></label>:<label key={key} className="block text-sm font-semibold">{label}<input name={key} defaultValue={value} maxLength={limit} required={required} className={inputClass}/></label>)}</div>
     <button type="submit" className="min-h-11 w-full sm:w-auto rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white">{t.save}</button>
   </form>
  </article>;

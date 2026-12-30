@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import Link from "next/link";
 import {ArrowUpRight,ChartNoAxesCombined,UsersRound,ClipboardCheck,Files,Church,Images,Mail,KeyRound} from "lucide-react";
 import type {Locale} from "@/lib/portal/access";
@@ -32,7 +33,7 @@ export default function InstitutionDesk({locale,data:d}:{locale:Locale;data:Prio
  <h2 id="desk-title" className="text-2xl font-bold text-[#07366d]">{t[0]}</h2>
  {work&&!d.personal&&<form action="#workspace" className="flex min-w-0 flex-wrap items-end gap-3 text-sm font-semibold">
  <label className="min-w-0 max-w-full">{t[1]}<input className={field} type="month" name="month" defaultValue={d.month} min="2000-01" max="2100-12" required/></label>
- {d.countries.length>1&&<label className="min-w-0 max-w-full">{t[25]}<select className={field} name="country" defaultValue={d.country?.id}>{d.countries.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+ {d.countries.length>1&&<label className="min-w-0 max-w-full">{t[25]}<CountryPicker locale={locale} areas={d.countries} initial={d.country?.id} key={d.country?.id} required/></label>}
  <button className="min-h-11 rounded-lg bg-[#07366d] px-5 text-white">{t[2]}</button></form>}</div>
  {d.partial&&<p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-950">{t[26]}</p>}
  {stats&&<div className="rounded-2xl bg-[#072f5e] p-5 text-white"><p className="text-sm font-semibold text-sky-100">{t[27]} · {d.month}</p>

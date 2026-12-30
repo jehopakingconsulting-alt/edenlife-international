@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import AlbumInput from "@/components/AlbumInput";
 import sharp from "sharp";
 import {AlbumView} from "@/components/AlbumView";
@@ -56,7 +57,7 @@ export default async function Editor({params,searchParams}:{params:Promise<{loca
  <label>{t[9]} / {t[32]}<input className="block w-full" name="asset" maxLength={40} defaultValue={p?.asset} placeholder="YT-cZWstS9w / 1524178232363-1fb2b075b655"/></label>
  <input name="album" aria-label={t[22]} maxLength={150} defaultValue={p?.album} placeholder={t[22]}/>
  <p>{studio[l][7]}</p>
- <div className="grid gap-2 sm:grid-cols-3">{(["country","department","occasion"] as const).map((key,i)=><input key={key} name={key} aria-label={studio[l][i]} placeholder={studio[l][i]} maxLength={45} defaultValue={p?.[key]??""}/>)}</div>
+ <div className="grid gap-2 sm:grid-cols-3">{(["country","department","occasion"] as const).map((key,i)=>key==="country"?<CountryPicker key={key} locale={l} label={studio[l][i]} initial={p?.country??""}/>:<input key={key} name={key} aria-label={studio[l][i]} placeholder={studio[l][i]} maxLength={45} defaultValue={p?.[key]??""}/>)}</div>
  <AlbumInput l={l}/>
  <label><input type="checkbox" name="live" defaultChecked={p?.live}/> {t[33]} · TV</label>
  <label><input required type="checkbox" name="rights"/> {t[25]}</label>

@@ -30,7 +30,7 @@ export async function priorities(ctx:Context,month:string,requested?:string){
    read<{items:{state:string;mine:boolean}[]}>(()=>db.rpc("dc08j")):null
  ]);
  const countries=(g?.countries??[]).filter(x=>uuid(x.id));
- const country=uuid(requested)?countries.find(x=>x.id===requested):countries[0];
+ const country=uuid(requested)?countries.find(x=>x.id===requested):countries.find(x=>x.name==="Haïti")??countries[0];
  if(requested&&requested!==country?.id)partial=true;
  const active=assignments?.filter(x=>x.is_active===true);
  const checkpoint=c?.allowed===true;

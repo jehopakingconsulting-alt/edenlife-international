@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import {identityPreview} from "@/lib/portal/dc08m";
 import ExecutiveMap from "@/components/ExecutiveMap";
 import {rows,words as labels,decisions,type Row} from "@/lib/portal/dc08l";
@@ -38,7 +39,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  if(scope.error||local.error||assigned.error)return denied;
  const supervised=scope.data.countries as Area[];
  const countries=[...new Map<string,Area>([...supervised,...(local.data??[])].map(c=>[c.id,c])).values()];
- const country=query.country??supervised[0]?.id??countries[0]?.id;
+ const country=query.country??countries.find(c=>c.name==="Haïti")?.id??supervised[0]?.id??countries[0]?.id;
  if(!uuid(country)||!countries.some(c=>c.id===country))return denied;
  const audit=await db.from("dc08_audit").select("id").eq("country_id",country).eq("action","delegate").limit(1);
  const issuer=scope.data.dg===true||(!audit.error&&!!audit.data?.length&&["coordinator","administrator"].includes(ctx.role));
@@ -85,7 +86,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  <h1 className="my-3 text-3xl font-bold sm:text-4xl">{t[0]}</h1>
  <nav className="flex flex-wrap gap-4 text-sm underline"><Link href={portalPath(locale,ctx.role)}>{t[1]}</Link><Link href={link("governance")}>{t[20]}</Link><Link href={institutional}>{t[12]}</Link><Link href={link("territorial-reports")}>{t[25]}</Link></nav></header>
  <form className={card+" grid items-end gap-3 sm:grid-cols-3"}>
- <label className="min-w-0">{t[3]}<select className={field} name="country" defaultValue={country}>{countries.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
+ <label className="min-w-0">{t[3]}<CountryPicker locale={locale} areas={countries} initial={country} key={country} required/></label>
  <label className="min-w-0">{t[4]}<input className={field} name="month" type="month" required defaultValue={month}/></label>
  <button className="rounded-xl bg-blue-900 p-3 font-bold text-white">{t[5]}</button></form>
  {failed&&<p role="alert" className={card}>{t[22]}</p>}

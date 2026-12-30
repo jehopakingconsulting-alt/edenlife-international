@@ -1,4 +1,5 @@
 import "server-only";
+import {countries} from "./countries";
 import { createClient } from "@/lib/supabase/server";
 import { accountDecision, isRole, needsMfa } from "./access";
 
@@ -32,7 +33,7 @@ export async function getPortalContext() {
     if (decision.state !== "allowed") return { state: decision.state };
     return {
       state: "allowed" as const, role: decision.role, userId: user.id,
-      profile: { firstName: String(profile.data?.first_name ?? ""), lastName: String(profile.data?.last_name ?? ""), points: Number(profile.data?.points ?? 0), phone: String(profile.data?.phone ?? ""), city: String(profile.data?.city ?? ""), country: String(profile.data?.country ?? "") },
+      profile: { firstName: String(profile.data?.first_name ?? ""), lastName: String(profile.data?.last_name ?? ""), points: Number(profile.data?.points ?? 0), phone: String(profile.data?.phone ?? ""), city: String(profile.data?.city ?? ""), country: String(profile.data?.country ?? countries.find(r=>r[0]===user.user_metadata?.country_iso)?.[2] ?? "") },
       supabase,
     };
   } catch {

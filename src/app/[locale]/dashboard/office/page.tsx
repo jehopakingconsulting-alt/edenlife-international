@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import Link from "next/link";
 import {redirect,notFound} from "next/navigation";
 import {getPortalContext} from "@/lib/portal/server";
@@ -53,7 +54,8 @@ export default async function Office({params,searchParams}:{params:Promise<{loca
  <p>{t.hint}</p><label>{t.subject}<input name="subject" required minLength={3} maxLength={160} defaultValue={d?.subject} className={field}/></label>
  <label>{t.body}<textarea name="body" required minLength={10} maxLength={6000} rows={8} defaultValue={d?.body} className={field}/></label>
  <p className="text-sm">{t.event}</p><label>{t.date}<input type="datetime-local" name="event" defaultValue={d?.event_at?new Date(d.event_at).toISOString().slice(0,16):""} className={field}/></label>
- <label>{t.place}<input maxLength={150} name="place" defaultValue={d?.place} className={field}/></label>
+ <label>{{fr:"Pays du lieu indiqué",en:"Country of venue",es:"País del lugar indicado"}[locale]}<CountryPicker locale={locale} code initial={d?.place?.match(/ \[([A-Z]{2})\]$/)?.[1]}/></label>
+ <label>{t.place}<input maxLength={150} name="place" defaultValue={d?.place?.replace(/ \[[A-Z]{2}\]$/,"")} className={field}/></label>
  <button className={button} name="op" value={person?"create":"edit"}>{person?t.ops.create:t.ops.edit}</button></form>}
  {d&&(["submit","approve","return","sign","withdraw"] as Operation[]).filter(op=>d.rights.includes(op)).map(op=>
  <form key={op} action={formAction} className={panel+" grid grid-cols-1 gap-3"}>{version}

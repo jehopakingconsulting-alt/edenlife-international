@@ -1,3 +1,4 @@
+import CountryPicker from "@/components/CountryPicker";
 import Link from "next/link";
 import {redirect,notFound} from "next/navigation";
 import {getPortalContext} from "@/lib/portal/server";
@@ -25,7 +26,7 @@ export default async function Command({params,searchParams}:{params:Promise<{loc
  const db=ctx.supabase,scope=await db.rpc("dc08e_context"),root="/"+locale+"/dashboard/";
  if(scope.error||scope.data?.dg!==true||!Array.isArray(scope.data.countries))return denied;
  const countries=scope.data.countries as {id:string;name:string}[];
- const country=q.country??countries[0]?.id,month=q.month??new Date().toISOString().slice(0,7);
+ const country=q.country??countries.find(c=>c.name==="Haïti")?.id??countries[0]?.id,month=q.month??new Date().toISOString().slice(0,7);
  if(!uuid(country)||!countries.some(c=>c.id===country)||!validMonth(month))return denied;
  const result=await db.rpc("dc08p_command",{p_country:country,p_period:month+"-01"});
  if(result.error||!result.data)return denied;
@@ -53,7 +54,7 @@ export default async function Command({params,searchParams}:{params:Promise<{loc
  <Link href={root+"personnel"}>{t[48]}</Link><Link href={root+"decisions"}>{t[31]}</Link><Link href={root+"office"}>{t[17]}</Link>
  <a href="#calendar">{t[28]}</a></nav></header>
  <form className={panel+" grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"}>
- <label className="min-w-0">{t[3]}<select name="country" defaultValue={country} className={field}>{countries.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ <label className="min-w-0">{t[3]}<CountryPicker locale={locale} areas={countries} initial={country} key={country} required/></label>
  <label className="min-w-0">{t[4]}<input name="month" type="month" min="2000-01" max="2100-12" required defaultValue={month} className={field}/></label>
  <button className="min-h-11 rounded-xl bg-[#07366d] px-6 font-bold text-white">{t[5]}</button></form>
  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([key,value,target,detail,path])=>

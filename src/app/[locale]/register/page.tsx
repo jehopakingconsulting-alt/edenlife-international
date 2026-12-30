@@ -1,4 +1,5 @@
 "use client";
+import CountryPicker from "@/components/CountryPicker";
 import ReferralHint from "@/components/ReferralHint";
 import Link from "next/link";
 import { useLocale } from "next-intl";
@@ -21,11 +22,11 @@ export default function RegisterPage(){
  const enabled=process.env.NEXT_PUBLIC_EDENLIFE_SIGNUP_ENABLED==="true"&&Boolean(termsUrl&&privacyUrl);
  const [first,setFirst]=useState(""),[last,setLast]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[terms,setTerms]=useState(false),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState(false);
  async function submit(e:React.FormEvent){
-   e.preventDefault();if(!enabled||busy)return;setError(false);
+   e.preventDefault();const country_iso=String(new FormData(e.currentTarget as HTMLFormElement).get("country")??"");if(!country_iso||!enabled||busy)return;setError(false);
    if(!terms||!first.trim()||!last.trim()||password.length<12||password!==confirm){setError(true);return;}
    setBusy(true);
    try{
-     const {error}=await createClient().auth.signUp({email:email.trim(),password,options:{data:{first_name:first.trim(),last_name:last.trim(),user_type:"member"},emailRedirectTo:window.location.origin+"/api/auth/callback?locale="+locale}});
+     const {error}=await createClient().auth.signUp({email:email.trim(),password,options:{data:{first_name:first.trim(),last_name:last.trim(),user_type:"member",country_iso},emailRedirectTo:window.location.origin+"/api/auth/callback?locale="+locale}});
      if(error)throw error;
      setSent(true);setPassword("");setConfirm("");
    }catch{setError(true);}finally{setBusy(false);}
@@ -38,6 +39,7 @@ export default function RegisterPage(){
      {!enabled?<p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{t.pending}</p>:sent?<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.success}</p>:<form onSubmit={submit} className="mt-6 space-y-4">
        {error&&<p role="alert" className="text-red-700">{t.error}</p>}
        {field(t.first,first,setFirst,"text","given-name",80)}{field(t.last,last,setLast,"text","family-name",80)}
+       <label className="block text-sm font-semibold">{{fr:"Pays de résidence",en:"Country of residence",es:"País de residencia"}[locale]}<CountryPicker locale={locale} code required/></label>
        {field(t.email,email,setEmail,"email","email",254)}{field(t.password,password,setPassword,"password","new-password")}{field(t.confirm,confirm,setConfirm,"password","new-password")}
        <div className="text-sm"><a href={termsUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.termsLink}</a> · <a href={privacyUrl!} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{t.privacy}</a></div>
        <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)}/>{t.terms}</label>

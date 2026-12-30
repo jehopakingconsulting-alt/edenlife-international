@@ -1,3 +1,4 @@
+import {countries} from "@/lib/portal/countries";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -5,7 +6,7 @@ import { cookies } from "next/headers";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { first_name, last_name, email, phone, subject, message, website } = body ?? {};
+    const { first_name, last_name, email, phone, country, subject, message, website } = body ?? {};
 
     // Honeypot: silently accept automated submissions without storing them.
     if (typeof website === "string" && website.trim()) {
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
     }
 
     if (
+      (country!=null&&!countries.some(r=>r[0]===country)) ||
       typeof first_name !== "string" || !first_name.trim() || first_name.length > 80 ||
       typeof last_name !== "string" || !last_name.trim() || last_name.length > 80 ||
       typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
@@ -53,6 +55,7 @@ export async function POST(request: Request) {
       last_name: last_name.trim(),
       email: email.trim().toLowerCase(),
       phone: typeof phone === "string" ? phone.trim() : null,
+      country_iso: country??null,
       subject: typeof subject === "string" ? subject.trim() : null,
       message: message.trim(),
     });
