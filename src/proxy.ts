@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 const intl = createMiddleware(routing);
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const privateRoute = /^\/(?:fr\/|en\/|es\/)?(?:dashboard|admin|security|reset-password)(?:\/|$)/.test(path);
+  const privateRoute = /^\/(?:fr\/|en\/|es\/)?(?:dashboard|admin|security|invitation|reset-password)(?:\/|$)/.test(path);
   if (!privateRoute) return intl(request);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

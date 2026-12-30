@@ -1,3 +1,7 @@
+import AlbumInput from "@/components/AlbumInput";
+import sharp from "sharp";
+import {AlbumView} from "@/components/AlbumView";
+import {studio} from "@/lib/portal/dc08r";
 import {redirect,notFound} from "next/navigation";
 import {identityPreview} from "@/lib/portal/dc08m";
 import {localeOf,type Locale} from "@/lib/portal/access";
@@ -17,7 +21,20 @@ async function save(l:Locale,f:FormData){
  const db=await desk(l);
  const field=(name:string)=>String(f.get(name)??"").trim();
  const op=field("op");
- const payload=op==="submit"?{section:field("section"),title:field("title"),body:field("body"),asset:field("asset"),lang:field("lang"),album:field("album"),live:f.has("live"),rights:f.has("rights")}:{reason:field("reason"),due:op==="schedule"?field("due")+"Z":null};
+ const images:string[]=[];
+ try{
+  const files=f.getAll("photos").filter((x):x is File=>typeof x!=="string"&&x.size>0);
+  if(files.length>10||files.length&&(op!=="submit"||field("section")!=="photos"||field("asset")))throw Error();
+  for(const file of files){
+   if(file.size>85000)throw Error();
+   const img=sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:2000000});
+   if((await img.metadata()).format!=="webp")throw Error();
+   const buf=await img.resize({width:1200,withoutEnlargement:true}).webp({quality:74}).toBuffer();
+   if(buf.length>90000)throw Error();
+   images.push(buf.toString("base64"));
+  }
+ }catch{redirect("/"+l+"/dashboard/redaction?result=error")}
+ const payload=op==="submit"?{...(images.length?{images}:{}),country:field("country"),department:field("department"),occasion:field("occasion"),section:field("section"),title:field("title"),body:field("body"),asset:field("asset"),lang:field("lang"),album:field("album"),live:f.has("live"),rights:f.has("rights")}:{reason:field("reason"),due:op==="schedule"?field("due")+"Z":null};
  const {error}=await db.rpc("dc08r_write",{op,post:field("id")||null,rev:Number(field("rev")),payload});
  redirect("/"+l+"/dashboard/redaction?result="+(error?"error":"ok"));
 }
@@ -38,6 +55,9 @@ export default async function Editor({params,searchParams}:{params:Promise<{loca
  <textarea required name="body" aria-label={t[8]} placeholder={t[8]} rows={5} maxLength={5000} defaultValue={p?.body}/>
  <label>{t[9]} / {t[32]}<input className="block w-full" name="asset" maxLength={40} defaultValue={p?.asset} placeholder="YT-cZWstS9w / 1524178232363-1fb2b075b655"/></label>
  <input name="album" aria-label={t[22]} maxLength={150} defaultValue={p?.album} placeholder={t[22]}/>
+ <p>{studio[l][7]}</p>
+ <div className="grid gap-2 sm:grid-cols-3">{(["country","department","occasion"] as const).map((key,i)=><input key={key} name={key} aria-label={studio[l][i]} placeholder={studio[l][i]} maxLength={45} defaultValue={p?.[key]??""}/>)}</div>
+ <AlbumInput l={l}/>
  <label><input type="checkbox" name="live" defaultChecked={p?.live}/> {t[33]} · TV</label>
  <label><input required type="checkbox" name="rights"/> {t[25]}</label>
  <button className={button} name="op" value="submit">{t[6]}</button></form>}
@@ -52,6 +72,7 @@ export default async function Editor({params,searchParams}:{params:Promise<{loca
  <h2 className="break-words text-xl font-bold">{p.title}</h2>
  <p className="break-words whitespace-pre-wrap">{p.body}</p><p className="break-words">{p.album}</p>
  {p.asset&&<a className="underline" target="_blank" rel="noreferrer" href={p.section==="photos"?"https://images.unsplash.com/photo-"+p.asset:"https://www.youtube.com/watch?v="+p.asset}>{p.asset} ↗</a>}
+ <AlbumView p={p}/>
  {p.reason&&<p>{t[14]} — {p.reason}</p>}
  {p.mine&&p.state==="returned"&&draft(p)}
  {data.dg&&p.state!=="withdrawn"&&p.state!=="returned"&&<form action={action} className="flex flex-wrap items-center gap-3">
@@ -59,6 +80,7 @@ export default async function Editor({params,searchParams}:{params:Promise<{loca
  {p.state==="pending"&&!p.mine&&<>
  <button className={button} name="op" value="publish">{t[10]}</button>
  <label>UTC <input type="datetime-local" name="due"/></label><button className={button} name="op" value="schedule">{t[11]}</button></>}
+ {p.live&&p.state==="published"&&!p.mine&&!p.ended&&<button className={button} name="op" value={p.on_air?"end":"start"}>{studio[l][p.on_air?4:3]}</button>}
  <input name="reason" aria-label={t[14]} placeholder={t[14]} maxLength={500}/>
  {p.state==="pending"&&!p.mine&&<button name="op" value="return">{t[13]}</button>}
  <button name="op" value="withdraw" className="font-bold text-red-700">{t[12]}</button></form>}

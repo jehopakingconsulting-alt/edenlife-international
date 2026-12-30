@@ -10,5 +10,10 @@ export const copy={
  es:["Noticias","Mediateca","Todas las secciones","Aún no hay publicaciones.","Volver al inicio","Redacción","Enviar","Título","Texto público","ID de YouTube","Publicar","Programar","Retirar","Devolver","Motivo interno","Pendiente","Programada","Publicada","Retirada","Por corregir","Acción guardada.","Acción rechazada o contenido modificado. Actualiza la página.","País · departamento · evento","Reintentar","Servicio temporalmente no disponible","Confirmo que tengo los derechos y permisos necesarios para publicar.","Fotos ilustrativas","Ver galería","A la carta","Página siguiente","Página anterior","Vídeo o audio en YouTube","ID de foto pública de Unsplash","Directo previsto","Explorar las seis secciones","No hay emisión en directo anunciada."]
 };
 export function names(t:string[]){return ["EDENLIFE TV",t[0],"Photos","Academy","Podcasts",t[1]]}
-export type Post={id:string;section:typeof keys[number];title:string;body:string;asset:string;album:string;lang:string;release_at:string;state:string;version:number;reason:string;mine:boolean;live:boolean}
+export type Post={country?:string;department?:string;occasion?:string;photos?:number;on_air?:string;ended?:string;id:string;section:typeof keys[number];title:string;body:string;asset:string;album:string;lang:string;release_at:string;state:string;version:number;reason:string;mine:boolean;live:boolean}
 export const stateLabel:Record<string,number>={pending:15,scheduled:16,published:17,withdrawn:18,returned:19};
+export const studio={
+ fr:["Pays","Département","Événement","Confirmer le direct","Terminer le direct","EN DIRECT","Rediffusion","Pour un album, choisissez Photos, laissez l’identifiant vide et renseignez les trois champs géographiques et événementiels. Un nouvel envoi remplace toutes les photos précédentes."],
+ en:["Country","Department","Event","Confirm live","End stream","LIVE","Replay","For an album, choose Photos, leave the ID blank and fill in the three location and event fields. New uploads replace all previous photos."],
+ es:["País","Departamento","Evento","Confirmar directo","Finalizar directo","EN DIRECTO","Repetición","Para un álbum, elige Photos, deja el ID vacío y completa los tres campos de lugar y evento. Una selección nueva sustituye todas las fotos anteriores."]
+};
