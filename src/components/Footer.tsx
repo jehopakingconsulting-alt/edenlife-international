@@ -5,9 +5,9 @@ import {localeOf} from "@/lib/portal/access";
 import {SocialLinks} from "./SocialLinks";
 
 const labels={
- fr:["Découvrir","Participer","Actualités","Médiathèque","Devenir membre","Devenir ambassadeur","Nous contacter","Faire un don","Connexion","Revoir nos actions en vidéo","Les icônes grisées attendent la confirmation des comptes officiels."],
- en:["Explore","Get involved","News","Media library","Become a member","Become an ambassador","Contact us","Donate","Sign in","Watch our work in action","Grey icons indicate profiles awaiting confirmation."],
- es:["Explorar","Participar","Noticias","Mediateca","Ser miembro","Ser embajador","Contáctenos","Donar","Iniciar sesión","Vea nuestras acciones en vídeo","Los iconos grises indican perfiles por confirmar."]
+ fr:["Découvrir","Participer","Actualités","Médiathèque","Devenir membre","Devenir ambassadeur","Nous contacter","Faire un don","Connexion","Revoir nos actions en vidéo","TikTok · lien officiel à confirmer."],
+ en:["Explore","Get involved","News","Media library","Become a member","Become an ambassador","Contact us","Donate","Sign in","Watch our work in action","TikTok · official link pending confirmation."],
+ es:["Explorar","Participar","Noticias","Mediateca","Ser miembro","Ser embajador","Contáctenos","Donar","Iniciar sesión","Vea nuestras acciones en vídeo","TikTok · enlace oficial por confirmar."]
 };
 export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
