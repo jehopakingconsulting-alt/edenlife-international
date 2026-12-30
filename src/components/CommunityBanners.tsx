@@ -11,6 +11,20 @@ const labels={
  es:["Reproducir","Pausa","Iniciativas EDENLIFE","Tu espacio en el móvil","Escanea el código o elige una opción.","Iniciar sesión","Miembro","Embajador","Pastores Colaboradores","Iglesias comprometidas con sus comunidades","Únete a los pastores de tu departamento en Haití para formarte, dialogar y desarrollar proyectos locales.","Ver las 11 coordinaciones","Anterior","Siguiente","Formación bíblica","Diálogo","Apoyo mutuo","Abrir"]
 };
 const logos=["club","ecc","consulting","radio","promelyxa","axiomeryx","ampliorix","corpus","nordvia"];
+const additions=[
+ {id:"network-zynoriq",name:"ZYNORIQ Intelligence"},
+ {id:"network-travel",name:"JeHoPa KING Travel"},
+ {id:"network-fundomnia",name:"FUNDOMNIA"},
+ {id:"network-csmh",name:"CSMH · Club de Solidarité Mondiale Haïti"},
+ {id:"network-hbc",name:"Haïti BIZ Connect"},
+ {id:"network-media",name:"EDENLIFE Global Media"},
+ {id:"network-cig",name:"CASPAG Invest Global"},
+ {id:"network-egi",name:"E.G.I"},
+ {id:"network-ready",name:"Ready2Resell"},
+ {id:"network-fosape",name:"FOSAPE"},
+ {id:"network-marathon",name:"Marathon de l’Avenir EDENLIFE 2026"},
+ {id:"network-diaspora",name:"Diaspora Global Media"}
+];
 const paths=["login","register","ambassadors","collabo-pasteurs"];
 function matrix(Q:QR,url:string){
  const qr=new Q(0,0);qr.addData(url);qr.make();
@@ -32,14 +46,33 @@ export function MobilePass({locale,referral}:{locale:Locale;referral?:string}){
  <a href={href} aria-label={"QR · "+t[idx+5]} className="mx-auto block w-48 rounded-2xl bg-white p-2 text-center font-bold text-slate-950">{code&&<svg className="aspect-square w-full" shapeRendering="crispEdges" viewBox={"0 0 "+code.size+" "+code.size}><path fill="#071f38" d={code.d}/></svg>}{t[idx+5]}</a></div>
 }
 export function Ecosystem({locale,names,title,intro}:{locale:Locale;names:readonly string[];title:string;intro:string}){
- const t=labels[locale],[running,run]=useState(true),[step,move]=useState(0);
+ const t=labels[locale],[running,run]=useState(true),strip=useRef<HTMLDivElement>(null),hover=useRef(false);
+ const items=[...additions,...names.map((name,i)=>({name,id:logos[i]}))];
+ function shift(distance:number){
+  const el=strip.current;
+  if(!el)return;
+  const width=el.scrollWidth/2;
+  if(width)el.scrollLeft=(el.scrollLeft+distance+width)%width;
+ }
+ useEffect(()=>{
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sync=()=>run(!motion.matches);
+  sync();motion.addEventListener("change",sync);
+  return ()=>motion.removeEventListener("change",sync);
+ },[]);
+ useEffect(()=>{
+  if(!running)return;
+  const timer=window.setInterval(()=>{if(!hover.current)shift(1)},25);
+  return ()=>window.clearInterval(timer);
+ },[running]);
  return <section id="ecosystem" className="scroll-mt-24 bg-[#06254a] py-12 text-white">
  <header className="mx-auto max-w-5xl px-6 text-center"><p className="text-sm font-bold uppercase tracking-widest text-amber-300">{t[2]}</p><h2 className="my-4 text-3xl font-bold sm:text-4xl">{title}</h2><p className="mx-auto max-w-3xl leading-7 text-blue-100">{intro}</p></header>
- <div className={styles.strip}><div className={styles.rail} style={{animationPlayState:running?"running":"paused",translate:-step*214+"px 0"}}>
- {[0,1,2,3].map(rep=><div className={styles.row} aria-hidden={rep!==0} key={rep}>{names.map((name,i)=><div className={styles.tile} key={name}>
- {logos[i]?<Image src={"/eden/"+logos[i]+".webp"} width={166} height={75} loading="lazy" alt="" className="h-[74px] w-full object-contain"/>:<span className="text-lg font-black tracking-widest text-blue-900">{name}</span>}
- {logos[i]&&<span className="text-xs font-bold text-slate-800">{name}</span>}</div>)}</div>)}</div></div>
- <div className="flex justify-center gap-3">{[-1,0,1].map(i=><button key={i} type="button" aria-label={i<0?t[12]:i>0?t[13]:running?t[1]:t[0]} className="rounded-full border border-white/40 p-3 hover:bg-white/20" onClick={()=>{if(i){run(false);move((step+i+names.length)%names.length)}else run(!running)}}>{i<0?<ChevronLeft/>:i>0?<ChevronRight/>:running?<Pause/>:<Play/>}</button>)}</div>
+ <div className={styles.strip} ref={strip} onPointerDown={()=>run(false)} onFocus={()=>run(false)} onMouseEnter={()=>hover.current=true} onMouseLeave={()=>hover.current=false}>
+ {[0,1].map(rep=><div className={styles.row} aria-hidden={rep!==0} key={rep}>{items.map(({name,id})=>{
+ const logo=<Image src={"/eden/"+id+(id==="network-hbc"?".svg":".webp")} width={174} height={96} loading="lazy" alt={name} className="h-24 w-full object-contain"/>;
+ return id==="network-hbc"?<a key={id} className={styles.tile} href="https://haitibizconnect.com/" tabIndex={rep?-1:0}>{logo}</a>:<div className={styles.tile} key={id}>{logo}</div>
+ })}</div>)}</div>
+ <div className="flex justify-center gap-3">{[-1,0,1].map(i=><button key={i} type="button" aria-label={i<0?t[12]:i>0?t[13]:running?t[1]:t[0]} className="rounded-full border border-white/40 p-3 hover:bg-white/20" onClick={()=>{if(i){run(false);shift(i*214)}else run(!running)}}>{i<0?<ChevronLeft/>:i>0?<ChevronRight/>:running?<Pause/>:<Play/>}</button>)}</div>
  <MobilePass locale={locale}/></section>
 }
 const campaigns={
