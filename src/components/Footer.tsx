@@ -5,9 +5,9 @@ import {localeOf} from "@/lib/portal/access";
 import {SocialLinks} from "./SocialLinks";
 
 const labels={
- fr:["Découvrir","Participer","Actualités","Médiathèque","Devenir membre","Devenir ambassadeur","Nous contacter","Faire un don","Connexion","Revoir nos actions en vidéo","TikTok · lien officiel à confirmer."],
- en:["Explore","Get involved","News","Media library","Become a member","Become an ambassador","Contact us","Donate","Sign in","Watch our work in action","TikTok · official link pending confirmation."],
- es:["Explorar","Participar","Noticias","Mediateca","Ser miembro","Ser embajador","Contáctenos","Donar","Iniciar sesión","Vea nuestras acciones en vídeo","TikTok · enlace oficial por confirmar."]
+ fr:["Découvrir","Participer","Actualités","Médiathèque","Devenir membre","Devenir ambassadeur","Nous contacter","Faire un don","Connexion","Revoir nos actions en vidéo"],
+ en:["Explore","Get involved","News","Media library","Become a member","Become an ambassador","Contact us","Donate","Sign in","Watch our work in action"],
+ es:["Explorar","Participar","Noticias","Mediateca","Ser miembro","Ser embajador","Contáctenos","Donar","Iniciar sesión","Vea nuestras acciones en vídeo"]
 };
 export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
@@ -33,8 +33,8 @@ export function Footer(){
  <a className="flex gap-3 break-all" href="mailto:contact@edenlifeintl.org"><Mail size={17}/>contact@edenlifeintl.org</a>
  </address></div></div>
  <div className="my-8 flex flex-wrap items-center justify-between gap-5 border-y border-white/20 py-7">
- <div><h2 className={heading}>{f("follow_us")}</h2><SocialLinks locale={l}/>
- <p className="mt-3 text-xs leading-5 text-slate-300">{t[10]}</p></div>
+ <div><h2 className={heading}>{f("follow_us")}</h2><SocialLinks/>
+ </div>
  <a className="inline-flex items-center gap-2 font-bold text-sky-200 hover:underline" href={`/${l}#media`}>{t[9]}<ArrowUpRight size={17}/></a>
  </div>
  <p className="text-xs leading-5 text-slate-300">© {new Date().getFullYear()} EDENLIFE International. {f("rights")}</p>

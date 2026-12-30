@@ -22,8 +22,8 @@ const feed=load("components/NewsFeed.tsx").default,footer=load("components/Foote
  for(lang of ["fr","en","es"]){
   const foot=render(footer());
   for(const name of ["Facebook","TikTok","Instagram","X","LinkedIn","YouTube"])assert.ok(foot.includes(name));
-  for(const link of ['https://www.facebook.com/EdenlifeInternational/', 'https://www.instagram.com/edenlifeinternational/', 'https://x.com/EdenlifeM9718', 'https://www.linkedin.com/in/edenlife-international-8ba20a94/', 'https://www.youtube.com/@edenlifeglobalmedia'])assert.ok(foot.includes('href="'+link+'"'));
-  assert.equal((foot.match(/aria-disabled="true"/g)||[]).length,1);
+  for(const link of ['https://www.tiktok.com/@edenlifeinternational', 'https://www.facebook.com/EdenlifeInternational/', 'https://www.instagram.com/edenlifeinternational/', 'https://x.com/EdenlifeM9718', 'https://www.linkedin.com/in/edenlife-international-8ba20a94/', 'https://www.youtube.com/@edenlifeglobalmedia'])assert.ok(foot.includes('href="'+link+'"'));
+  assert.equal((foot.match(/aria-disabled="true"/g)||[]).length,0);
   assert.ok(!/dashboard|\/admin/.test(foot));
   const view=async opts=>render(await feed({locale:lang,...opts}));
   const a=await view({}),b=await view({full:true});
