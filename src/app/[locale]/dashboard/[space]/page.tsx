@@ -26,6 +26,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
   if (ctx.state === "mfa") redirect("/" + locale + "/security");
   if (ctx.state !== "allowed") return <PortalNotice locale={locale} state={ctx.state}/>;
   if (!canOpenSpace(ctx.role,p.space)) notFound();
+  const compliance=identityPreview()&&(await ctx.supabase.rpc("dc09d_register",{op:"access",p:{}})).data===true;
   const feedback=await searchParams;
   const [data,desk]=await Promise.all([loadDashboard(ctx),priorities(ctx,period(feedback.month),feedback.country)]);
   const advanced=ctx.role==="member"?<MemberRecords locale={locale} data={await memberActivities(ctx)} status={feedback.activity}/>:<InstitutionalWorkflow locale={locale} role={ctx.role} userId={ctx.userId} reports={data.reports} projects={data.projects} data={await institutionalDetails(ctx,data.projects.map(p=>p.id))} workflowStatus={feedback.workflow} governanceStatus={feedback.governance}/>;
@@ -40,6 +41,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
           <div className="rounded-xl bg-white p-1 text-slate-800"><PortalLogout locale={locale}/></div>
         </div>
         <p className="mt-5 max-w-3xl text-blue-100">{roleDescription(locale,ctx.role)}</p>
+        {compliance&&<Link href={"/"+locale+"/dashboard/compliance"} className="mr-6 mt-3 inline-block font-bold text-sky-100 underline">{{fr:"Gouvernance et conformité",en:"Governance and compliance",es:"Gobernanza y cumplimiento"}[locale]}</Link>}
         {identityPreview()&&<Link href={"/"+locale+"/dashboard/academy"} className="mr-6 mt-3 inline-block font-bold text-sky-100 underline">EDENLIFE Academy</Link>}
         {identityPreview()&&<Link className="mt-3 inline-block font-bold text-sky-100 underline" href={"/"+locale+"/dashboard/recruitment"}>{{fr:"Recrutement et intégration",en:"Recruitment and onboarding",es:"Selección e incorporación"}[locale]}</Link>}
       </div>
