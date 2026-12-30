@@ -1,3 +1,4 @@
+import {art,pastoral,slugs} from "./Pastoral";
 import Image from "next/image";
 import {ArrowRight,Newspaper} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
@@ -13,18 +14,12 @@ const words={
 const focus={fr:"À la une",en:"In focus",es:"En portada"};
 const highlights={
  fr:[
- ["Haïti · Collabo Pasteurs","Les pasteurs d’Haïti invités à se réunir par département","Le programme Collabo Pasteurs propose aux Églises de se former, de partager leurs expériences et de mener des projets communs au sein des 11 coordinations d’EDENLIFE.","Découvrir les coordinations"],
- ["Engagement · International","Comment les ambassadeurs mobilisent les talents locaux","Relayer les besoins du terrain, réunir des compétences et soutenir des projets de proximité. Découvrez le rôle des ambassadeurs d’EDENLIFE.","Explorer le réseau"],
  ["Médias · Haïti","La voix d’EDENLIFE, d’Haïti au monde","Trois vidéos présentent la mission d’EDENLIFE, ses ambassadeurs et sa vision pour l’avenir d’Haïti.","Voir les vidéos"]
  ],
  en:[
- ["Haiti · Collabo Pastors","Haitian pastors invited to connect across departments","Collabo Pastors invites churches to train together, exchange experiences and develop joint projects through EDENLIFE’s 11 local coordination teams.","Explore the teams"],
- ["International · Community","How ambassadors bring local talent together","Discover how EDENLIFE ambassadors identify local needs, bring skills together and support community projects.","Explore the network"],
  ["Media · Haiti","EDENLIFE’s voice from Haiti to the world","Three videos introduce EDENLIFE’s mission, its ambassadors and its vision for Haiti’s future.","Watch the videos"]
  ],
  es:[
- ["Haití · Pastores Colaboradores","Una invitación a los pastores de Haití a reunirse por departamento","Pastores Colaboradores invita a las iglesias a formarse, compartir experiencias y desarrollar proyectos conjuntos con las 11 coordinaciones de EDENLIFE.","Conocer las coordinaciones"],
- ["Participación · Internacional","Cómo los embajadores reúnen el talento local","Los embajadores de EDENLIFE identifican necesidades, reúnen capacidades y apoyan proyectos comunitarios.","Explorar la red"],
  ["Medios · Haití","La voz de EDENLIFE, de Haití al mundo","Tres vídeos presentan la misión de EDENLIFE, sus embajadores y su visión para el futuro de Haití.","Ver los vídeos"]
  ]
 };
@@ -49,9 +44,9 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   url:full?(p.asset?"https://www.youtube.com/watch?v="+p.asset:""):base+"#news-"+p.id,
  }));
  if(page===1&&cards.length<3){
-  const paths=["/collabo-pasteurs","/ambassadors","/media?section=tv"];
-  const images=["/eden/pasteurs.webp",thumb(clips[1][0]),thumb(clips[0][0])];
-  for(const [i,[tag,title,body,action]] of highlights[l].entries()){
+  const paths=[...slugs.map(s=>"/blog/"+s),"/media?section=tv"];
+  const images=[...art,thumb(clips[0][0])];
+  for(const [i,[tag,title,body,action]] of [...pastoral[l].map(a=>[...a.slice(0,3),t[6]]),...highlights[l]].entries()){
    if(cards.length>=3)break;
    if(!cards.some(c=>c.title===title))cards.push({key:"focus-"+i,lang:l,date:"",tag,title,body,action,image:images[i],url:"/"+l+paths[i]});
   }
