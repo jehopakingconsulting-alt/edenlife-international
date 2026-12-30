@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Mail, Phone, MapPin, Send, Building2, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
+const addresses={"fr": "6205, Boul. Des Grandes-Prairies, suite 215-216, Saint-Léonard, QC H1P 1A2, Canada", "en": "6205, Boul. Des Grandes-Prairies, suite 215-216, Saint-Leonard, QC H1P 1A2, Canada", "es": "6205, Boul. Des Grandes-Prairies, suite 215-216, Saint-Leonard, QC H1P 1A2, Canadá"};
 export default function ContactPage() {
   const t = useTranslations("contact");
   const locale = useLocale() as "fr"|"en"|"es";
@@ -102,7 +103,7 @@ export default function ContactPage() {
             <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
               <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900"><Building2 className="text-blue-700" size={22}/>{t("info")}</h2>
               <div className="mt-6 space-y-6">
-                <div className="flex gap-3"><MapPin className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("address")}</p><p className="mt-1 text-sm leading-6 text-slate-600">{t("address_value")}</p></div></div>
+                <div className="flex gap-3"><MapPin className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("address")}</p><p className="mt-1 text-sm leading-6 text-slate-600">{addresses[locale]}</p></div></div>
                 <div className="flex gap-3"><Phone className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">EDENLIFE International</p><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149706528">+1 514-970-6528</a><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149497884">+1 514-949-7884</a></div></div>
                 <div className="flex gap-3"><Mail className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("email")}</p><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="mailto:contact@edenlifeintl.org">contact@edenlifeintl.org</a></div></div>
               </div>

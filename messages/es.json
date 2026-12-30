@@ -73,7 +73,6 @@
     "quick_links": "Enlaces Rápidos",
     "contact_us": "Contáctenos",
     "follow_us": "Síguenos",
-    "address": "6205, Boul. Des Grandes-Prairies, suite 215-216, Saint-Leonard, QC H1P 1A2, Canadá",
     "rights": "Todos los derechos reservados."
   },
   "auth": {
@@ -235,10 +234,6 @@
     "send": "Enviar Mensaje",
     "info": "Información de Contacto",
     "address": "Dirección",
-    "address_value": "6205, Boul. Des Grandes-Prairies, suite 215-216, Saint-Leonard, QC H1P 1A2, Canadá",
-    "phone_ca": "+1 514-322-3762",
-    "phone_ht": "+509-3693-0687",
-    "email_value": "contact@edenlifeintl.org",
     "hours": "Horario de Atención",
     "hours_value": "Lun - Vie: 9:00 AM - 5:00 PM (EST)",
     "partners_title": "Nuestros Socios",

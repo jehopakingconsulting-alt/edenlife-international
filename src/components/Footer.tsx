@@ -1,9 +1,10 @@
 import {useLocale,useTranslations} from "next-intl";
 import Image from "next/image";
-import {Mail,MapPin,Phone,ArrowUpRight} from "lucide-react";
+import {ArrowUpRight} from "lucide-react";
 import {localeOf} from "@/lib/portal/access";
 import {SocialLinks} from "./SocialLinks";
 
+import {institution,paths} from "./InstitutionNav";
 const labels={
  fr:["Découvrir","Participer","Actualités","Médiathèque","Devenir membre","Devenir ambassadeur","Nous contacter","Faire un don","Connexion","Revoir nos actions en vidéo"],
  en:["Explore","Get involved","News","Media library","Become a member","Become an ambassador","Contact us","Donate","Sign in","Watch our work in action"],
@@ -12,7 +13,7 @@ const labels={
 export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
  const groups=[
-  [[nav("home"),""],[nav("about"),"#mission"],[nav("projects"),"/projects"],[t[2],"/blog"],[t[3],"/media"],[nav("events"),"/events"]],
+  [[nav("home"),""],[nav("projects"),"/projects"],[t[2],"/blog"],[t[3],"/media"],[nav("events"),"/events"]],
   [[t[4],"/register"],[t[5],"/ambassadors"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
  ];
  const heading="mb-4 text-xs font-extrabold uppercase tracking-[.14em] text-sky-300";
@@ -26,12 +27,9 @@ export function Footer(){
  <div className="grid grid-cols-2 gap-4">{groups.map((links,i)=><nav aria-label={t[i]} key={t[i]}>
  <h2 className={heading}>{t[i]}</h2>
  <ul>{links.map(([label,path])=><li key={path}><a className="inline-block py-2 hover:text-sky-300 hover:underline" href={`/${l}${path}`}>{label}</a></li>)}</ul></nav>)}</div>
- <div><h2 className={heading}>{f("contact_us")}</h2>
- <address className="space-y-3 not-italic leading-6 [&_a:hover]:underline [&_svg]:mt-1 [&_svg]:shrink-0 [&_svg]:text-sky-300">
- <p className="flex gap-3"><MapPin size={17}/>{f("address")}</p>
- {["970-6528","949-7884"].map(n=><a key={n} href={"tel:+1514"+n.replace("-","")} className="flex gap-3"><Phone size={17}/>+1 514-{n}</a>)}
- <a className="flex gap-3 break-all" href="mailto:contact@edenlifeintl.org"><Mail size={17}/>contact@edenlifeintl.org</a>
- </address></div></div>
+ <nav aria-label={institution[l][0]}><h2 className={heading}>{institution[l][0]}</h2>
+ {paths.map((path,i)=><a key={path} href={"/"+l+path} className="block py-2 hover:text-sky-300 hover:underline">{institution[l][i+1]}</a>)}
+ </nav></div>
  <div className="my-8 flex flex-wrap items-center justify-between gap-5 border-y border-white/20 py-7">
  <div><h2 className={heading}>{f("follow_us")}</h2><SocialLinks/>
  </div>

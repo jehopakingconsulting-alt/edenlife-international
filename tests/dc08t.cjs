@@ -13,6 +13,7 @@ mocks["@/lib/portal/access"]=load("lib/portal/access.ts");
 mocks["@/lib/portal/dc08r"]=load("lib/portal/dc08r.ts");
 mocks["@/lib/portal/dc08m"]={identityPreview:()=>preview};
 mocks["./SocialLinks"]=load("components/SocialLinks.tsx");
+mocks["./InstitutionNav"]=load("components/InstitutionNav.ts");
 mocks["@/lib/supabase/server"]={createClient:async()=>({rpc:async(name,args)=>{
  calls++;assert.equal(name,"dc08r_feed");assert.equal(args.category,"news");
  return fail?{error:true}:{data:Array.from({length:count},(_,i)=>({id:"sample"+i,title:"ELI-"+i+"-title",body:"<b>sample</b>",country:"Haïti",department:"Nord",lang:"fr",reason:"private-text",release_at:"2026-12-29T12:00:00Z"}))};
