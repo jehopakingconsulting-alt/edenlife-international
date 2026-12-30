@@ -2,7 +2,7 @@ import {notFound,redirect} from "next/navigation";
 import {identityPreview} from "@/lib/portal/dc08m";
 import {getPortalContext} from "@/lib/portal/server";
 import {localeOf} from "@/lib/portal/access";
-import {roles,duty,deliverable} from "@/lib/portal/dc09a";
+import {roles} from "@/lib/portal/dc09a";
 import MfaPanel from "@/components/MfaPanel";
 import {processCase} from "./actions";
 import Apply from "./Apply";
@@ -43,6 +43,7 @@ export default async function Recruitment({params,searchParams}:{params:Promise<
  <p>{[r.area,r.country,r.unit].filter(Boolean).join(" · ")}</p><p>{r.motivation}</p>
  <a href={path+"/files?id="+r.id+"&file=cv"}>CV ↓</a> {r.proof&&<a href={path+"/files?id="+r.id+"&file=proof"}>{t[14]} ↓</a>}
  {r.interview&&<p>{t[3]} · {date(r.interview)}</p>}
+ {r.own&&["accepted","trained"].includes(s)&&<a className="block" href={root+"/academy?ref="+r.id}>EDENLIFE Academy →</a>}
  <ol>{r.history?.map(e=><li key={e.stage}>{date(e.at)} · {status(e.stage)} {e.reason}</li>)}</ol>
  <form action={act} className="grid gap-3">{ids}
  {!r.own&&s==="submitted"&&btn("shortlisted",15)}
@@ -50,10 +51,6 @@ export default async function Recruitment({params,searchParams}:{params:Promise<
  {!r.own&&s==="interview"&&<><label>{t[22]}<textarea name="reason" minLength={10} maxLength={600} required/></label>{btn("recommended",17)}</>}
  {r.dg&&s==="recommended"&&btn("approved",18)}
  {r.own&&s==="approved"&&btn("accepted",20)}
- {r.own&&s==="accepted"&&<><p>{duty(r.job,l)} {deliverable(l)}</p>
- <label>{t[25]}<select required name="privacy"><option value="">—</option><option value="restricted">{t[26]}</option><option value="all">{t[27]}</option></select></label>
- <label>{t[28]}<select required name="report"><option value="">—</option><option value="annual">{t[29]}</option><option value="monthly">{t[30]}</option></select></label>
- <label><input type="checkbox" name="read" required value="yes"/> {t[31]}</label>{btn("trained",32)}</>}
  </form>
  {!r.own&&(["submitted","shortlisted","interview"].includes(s)||(s==="recommended"&&r.dg))&&<details><summary>{t[19]}</summary><form action={act}>{ids}<label>{t[22]}<textarea name="reason" minLength={10} maxLength={600} required/></label>{btn("rejected",19)}</form></details>}
  {r.own&&!["trained","withdrawn","rejected"].includes(s)&&<details><summary>{t[21]}</summary><form action={act}>{ids}{btn("withdrawn",21)}</form></details>}
