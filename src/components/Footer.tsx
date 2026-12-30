@@ -1,6 +1,7 @@
 import {useLocale,useTranslations} from "next-intl";
 import Image from "next/image";
-import {ArrowUpRight} from "lucide-react";
+import {LanguageSwitcher} from "./LanguageSwitcher";
+import {ArrowUpRight,Globe2} from "lucide-react";
 import {localeOf} from "@/lib/portal/access";
 import {SocialLinks} from "./SocialLinks";
 
@@ -35,6 +36,11 @@ export function Footer(){
  </div>
  <a className="inline-flex items-center gap-2 font-bold text-sky-200 hover:underline" href={`/${l}#media`}>{t[9]}<ArrowUpRight size={17}/></a>
  </div>
+ <div className="flex flex-wrap items-center justify-between gap-5">
  <p className="text-xs leading-5 text-slate-300">© {new Date().getFullYear()} EDENLIFE International. {f("rights")}</p>
+ <div className="ml-auto flex items-center gap-3">
+ <span className="inline-flex items-center gap-2 font-semibold text-sky-200"><Globe2 aria-hidden size={17}/>{{fr:"Langue",en:"Language",es:"Idioma"}[l]}</span>
+ <div className="rounded-full bg-white [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:font-bold [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-sky-400"><LanguageSwitcher footer/></div>
+ </div></div>
  </div></footer>
 }

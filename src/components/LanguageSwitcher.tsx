@@ -10,7 +10,7 @@ const localeLabels: Record<string, string> = {
   es: "ES",
 };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({footer=false}:{footer?:boolean}={}) {
   const pathname = usePathname();
   const router = useRouter();
   const params = useParams();
@@ -19,7 +19,8 @@ export function LanguageSwitcher() {
 
   function switchLocale(locale: string) {
     startTransition(() => {
-      router.replace(pathname, { locale: locale as "fr" | "en" | "es" });
+      const target = footer ? pathname + window.location.search + window.location.hash : pathname;
+      router.replace(target, { locale: locale as "fr" | "en" | "es", ...(footer ? {scroll:false} : {}) });
     });
   }
 
@@ -28,6 +29,10 @@ export function LanguageSwitcher() {
       {(["fr", "en", "es"] as const).map((locale) => (
         <button
           key={locale}
+          type="button"
+          aria-pressed={currentLocale === locale}
+          title={{fr:"Français",en:"English",es:"Español"}[locale]}
+          lang={locale}
           onClick={() => switchLocale(locale)}
           disabled={isPending}
           className={`px-1.5 py-2 text-xs sm:px-2 font-medium rounded-full transition-colors ${
