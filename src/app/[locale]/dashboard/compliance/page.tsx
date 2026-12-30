@@ -11,7 +11,7 @@ export const metadata={robots:{index:false,follow:false},referrer:"no-referrer" 
 type Row={id:string;category:string;title:string;due:string|null;revision:number;state:string;own:boolean;assigned:boolean};
 type Version={rev:number;op:string;note:string;at:string;author:string;body:string;title:string;due:string;evidence:string};
 type Detail=Row&{body:string;evidence:string;history:Version[]};
-type Params={id?:string;add?:string;kind?:string;state?:string;filter?:string;error?:string};
+type Params={vaultError?:string;id?:string;add?:string;kind?:string;state?:string;filter?:string;error?:string};
 const field="mt-1 block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal";
 const box="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 space-y-4";
 export default async function Compliance({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<Params>}){
@@ -29,6 +29,12 @@ export default async function Compliance({params,searchParams}:{params:Promise<{
  const r:Detail|undefined=q.id?(await ctx.supabase.rpc("dc09d_register",{op:"read",p:{id:q.id}})).data:undefined;
  if(q.id&&!r)notFound();
  const root="/"+l+"/dashboard",path=root+"/compliance",action=registerAction.bind(null,l);
+ const v={
+ fr:["Coffre privé","Déposer un PDF","4 PDF maximum, 2 Mio chacun. Dépôt permanent visible par l’auteur et le réviseur affecté. Enregistrez vos modifications avant le dépôt. Vérifiez les signatures séparément.","Dépôt impossible. Vérifiez la version, le format, les doublons et la capacité.","Télécharger"],
+ en:["Private vault","Add PDF","Up to 4 PDFs, 2 MiB each. Permanent files visible to the author and assigned reviewer. Save edits before uploading. Verify signatures separately.","Upload failed. Check version, format, duplicates and capacity.","Download"],
+ es:["Archivo privado","Añadir PDF","Hasta 4 PDF de 2 MiB cada uno. Archivos permanentes visibles para el autor y el revisor asignado. Guarde los cambios antes de subirlos. Verifique las firmas por separado.","Error de carga. Compruebe la versión, el formato, los duplicados y el espacio.","Descargar"]
+ }[l];
+ const originals=r&&(r.own||r.assigned)?(await ctx.supabase.rpc("dc09e_vault",{op:"list",p_id:r.id})).data:null;
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Toronto"}).format(new Date());
  const days=(x:Row)=>x.due?(Date.parse(x.due)-Date.parse(today))/86400000:Infinity;
  const groups=[(x:Row)=>days(x)<0,(x:Row)=>days(x)>=0&&days(x)<=30,(x:Row)=>x.assigned&&x.state==="review"];
@@ -65,6 +71,16 @@ export default async function Compliance({params,searchParams}:{params:Promise<{
  <label className="block">{t[7]}<input name="due" type="date" className={field} required={["filing","accreditation"].includes(cat)} min="2000-01-01" max="2100-12-31" defaultValue={r?.due??""}/></label>
  {button(r?1:0)}</form>:r&&<><h3 className="text-xl font-bold">{r.title}</h3><p className="whitespace-pre-wrap leading-7">{r.body}</p><p>{t[6]} · {r.evidence||"—"}</p><p>{t[7]} · {r.due||"—"}</p></>}
  </div>
+ {r&&(r.own||r.assigned)&&<section className={box+" scroll-mt-28"} id="vault">
+ <h2 className="text-xl font-bold">{v[0]}</h2><p>{v[2]}</p>
+ {(q.vaultError||!Array.isArray(originals))&&<p className="text-red-800" role="alert">{v[3]}</p>}
+ {Array.isArray(originals)&&<>{originals.map(f=><div key={f.id} className="border-t pt-3">
+ <a className="font-bold underline" href={path+"/vault?id="+r.id+"&file="+f.id}>{v[4]} · PDF V{f.revision}</a> · {Math.ceil(f.bytes/1024)} KiB · {new Date(f.created).toLocaleDateString(l,{timeZone:"America/Toronto"})}
+ <code className="block break-all text-xs">SHA-256 {f.sha256}</code></div>)}
+ {editor&&originals.length<4&&<form action={path+"/vault"} method="post" encType="multipart/form-data" className="space-y-3">{ids}
+ <input type="file" aria-label={v[1]} name="pdf" accept="application/pdf" required className="block max-w-full"/>
+ <button className="rounded-lg bg-sky-800 px-4 py-3 font-bold text-white">{v[1]}</button></form>}</>}
+ </section>}
  {r?.own&&r.state==="draft"&&<div className={box}>{!team.length?<p>{t[9]}</p>:<form action={action} className="space-y-3">{ids}<p>{t[30]}</p><label className="block">{t[8]}<select required className={field} name="reviewer" defaultValue=""><option disabled value="">—</option>{team.map(x=><option key={x.id} value={x.id}>{x.name} · {x.id.slice(0,8)}</option>)}</select></label>{button(2)}</form>}</div>}
  {r?.own&&["review","approved"].includes(r.state)&&<form className={box} action={action}>{ids}{note}{button(r.state==="review"?3:7)}</form>}
  {r?.assigned&&r.state==="review"&&<div className={box}>{r.evidence.trim().length>=3?<form action={action} className="space-y-3">{ids}{note}<label className="block"><input name="impartial" value="yes" type="checkbox" required/> {t[11]}</label>{button(6)}</form>:<p>{t[23]}</p>}
