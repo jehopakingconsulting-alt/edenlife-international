@@ -1,3 +1,4 @@
+import {topics} from "@/components/CommunityTopics";
 import CountryPicker from "@/components/CountryPicker";
 import AlbumInput from "@/components/AlbumInput";
 import sharp from "sharp";
@@ -57,7 +58,9 @@ export default async function Editor({params,searchParams}:{params:Promise<{loca
  <label>{t[9]} / {t[32]}<input className="block w-full" name="asset" maxLength={40} defaultValue={p?.asset} placeholder="YT-cZWstS9w / 1524178232363-1fb2b075b655"/></label>
  <input name="album" aria-label={t[22]} maxLength={150} defaultValue={p?.album} placeholder={t[22]}/>
  <p>{studio[l][7]}</p>
- <div className="grid gap-2 sm:grid-cols-3">{(["country","department","occasion"] as const).map((key,i)=>key==="country"?<CountryPicker key={key} locale={l} label={studio[l][i]} initial={p?.country??""}/>:<input key={key} name={key} aria-label={studio[l][i]} placeholder={studio[l][i]} maxLength={45} defaultValue={p?.[key]??""}/>)}</div>
+ <div className="grid gap-2 sm:grid-cols-3">{(["country","department","occasion"] as const).map((key,i)=>key==="country"?<CountryPicker key={key} locale={l} label={studio[l][i]} initial={p?.country??""}/>:<input key={key} name={key} list={key==="occasion"?"topics-"+(p?.id??"new"):undefined} aria-label={studio[l][i]} placeholder={studio[l][i]} maxLength={45} defaultValue={p?.[key]??""}/>)}</div>
+ <datalist id={"topics-"+(p?.id??"new")}>{topics[l].map(name=><option key={name} value={name}/>)}</datalist>
+ <p className="text-sm text-slate-600">{{fr:"Actualités · Pour annoncer une arrivée validée, choisissez le type dans Événement. Ne publiez aucune donnée personnelle.",en:"News · For confirmed arrivals, choose a type in Event. Do not publish personal information.",es:"Noticias · Para altas confirmadas, elija el tipo en Evento. No publique datos personales."}[l]} {topics[l].join(" · ")}</p>
  <AlbumInput l={l}/>
  <label><input type="checkbox" name="live" defaultChecked={p?.live}/> {t[33]} · TV</label>
  <label><input required type="checkbox" name="rights"/> {t[25]}</label>

@@ -1,3 +1,5 @@
+import {CommunityActivity,Spotlight} from "./NewsSpotlight";
+import {topicIndex,topics} from "./CommunityTopics";
 import {art,pastoral,slugs} from "./Pastoral";
 import Image from "next/image";
 import {ArrowRight,Newspaper} from "lucide-react";
@@ -26,7 +28,7 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
    else rows=r.data;
   }catch{failed=true}
  }
- const visible=rows.slice(0,full?12:2);
+ const visible=full?rows.slice(0,12):rows.slice(0,12).filter(p=>topicIndex(p.occasion)!==3).slice(0,2);
  const cards=visible.map(p=>({
   key:"news-"+p.id,lang:p.lang,date:p.release_at,title:p.title,body:p.body,
   tag:[p.country,p.department,p.occasion,p.lang.toUpperCase()].filter(Boolean).join(" · "),
@@ -43,6 +45,21 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   const [tag,title,body,action]=marathon[l];
   cards.splice(2,0,{key:"marathon",lang:l,date:"",tag,title,body,action,image:"/eli/marathon.webp",url:base+"/marathon-avenir-2026"});
  }
+ const info={
+ fr:["Découverte","Énergie verte","Apprendre les métiers du solaire","Comment relier formation professionnelle et développement durable ? Découvrez les domaines d’action d’EDENLIFE.","Explorer nos domaines","Partenariat","EDENLIFE et Mission AGAPE réunissent les pasteurs d’Haïti","Pour Canada 2027, les deux partenaires associent formation biblique et accompagnement des familles.","Découvrir la formation"],
+ en:["Discover","Clean energy","Learning solar energy skills","How can job training support sustainable development? Explore EDENLIFE’s areas of work.","Explore our work","Partnership","EDENLIFE and Mission AGAPE bring Haitian pastors together","For Canada 2027, the partners connect biblical education with practical support for families.","Explore the programme"],
+ es:["Descubrimiento","Energía limpia","Aprender los oficios de la energía solar","¿Cómo contribuye la formación profesional al desarrollo sostenible? Conozca las áreas de acción de EDENLIFE.","Explorar nuestras áreas","Alianza","EDENLIFE y Mission AGAPE reúnen a pastores de Haití","Para Canadá 2027, las dos organizaciones combinan la formación bíblica con el apoyo a las familias.","Conocer la formación"]
+ }[l];
+ const latest=rows.slice(0,12);
+ const events=latest.map(p=>({id:p.id,date:p.release_at,kind:topicIndex(p.occasion)})).filter(e=>e.kind>=0&&e.kind<3);
+ const partner=latest.find(p=>topicIndex(p.occasion)===3);
+ const carousel=!full&&page===1&&cards.length>0;
+ const stories=carousel?[
+ {...cards[0],badge:focus[l],image:cards[0].image||"/eden/pasteurs.webp",body:cards[0].body.slice(0,420)},
+ {key:"solar",lang:l,badge:info[0],tag:info[1],title:info[2],body:info[3],action:info[4],image:"/images/formation-solaire.webp",url:"#domains",date:""},
+ partner?{key:"partner",lang:partner.lang,badge:topics[l][3],tag:"",title:partner.title,body:partner.body.slice(0,420),action:t[6],image:partner.asset?thumb(partner.asset):"/images/formation-solaire.webp",url:base+"#news-"+partner.id,date:partner.release_at}:
+ {key:"agape",lang:l,badge:info[5],tag:"Canada 2027",title:info[6],body:info[7],action:info[8],image:"/eden/pasteurs.webp",url:base+"/"+slugs[0],date:""}
+ ]:[];
  return <section id="news" aria-labelledby="news-title" className="scroll-mt-24 bg-[#f1f7fc] text-[#062e58]">
  <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
  <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -52,14 +69,16 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
  </div>
  {failed&&<p role="status" className="mb-4">{t[4]}</p>}
  <div data-edition className={page===1?"grid gap-5 lg:grid-cols-[1.27fr_1fr] lg:grid-rows-[auto_auto]":"grid gap-5 lg:grid-cols-2"}>
+ {carousel&&<Spotlight stories={stories} locale={l}/>}
  {cards.map((c,i)=>{
+  if(i===0&&carousel)return null;
   const lead=i===0&&page===1;
   return <article key={c.key} id={c.key} className={"min-w-0 scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 shadow-sm "+(lead?"bg-[#062b55] text-white lg:row-span-2":"bg-white")}>
   <div className={lead?"relative h-full flex flex-col justify-end":"flex h-full flex-col sm:flex-row"}>
-  {c.image&&<div className={lead?"relative aspect-[16/9] min-h-44 flex-1":"relative aspect-video shrink-0 sm:aspect-auto sm:w-[37%] sm:min-h-44"}>
+  {c.image&&<a href={c.url||c.image} aria-label={c.title} className={lead?"relative aspect-[16/9] min-h-44 flex-1":"relative aspect-video shrink-0 sm:aspect-auto sm:w-[37%] sm:min-h-44"}>
    <Image fill unoptimized alt="" src={c.image} className="object-cover" referrerPolicy="no-referrer"/>
    {lead&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
-  </div>}
+  </a>}
   <div className={"relative min-w-0 break-words "+(lead?"p-6 sm:px-8 sm:pb-8":"p-5 sm:self-center")}>
   <p className={"mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide "+(lead?"text-sky-200":"text-blue-800")}>
   {lead&&<span className="rounded-md bg-amber-300 px-2 py-1 text-blue-950">{focus[l]}</span>}
@@ -72,5 +91,7 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
  </div>
  {!failed&&cards.length===0&&<p>{t[5]}</p>}
  <div className="mt-5 flex flex-wrap gap-6 font-bold underline">{full&&page>1&&<a href={base+"?page="+(page-1)}>{t[7]}</a>}{full&&rows.length>12&&page<1000&&<a href={base+"?page="+(page+1)}>{t[8]}</a>}</div>
- </div></section>
+ </div>
+ {!full&&page===1&&<CommunityActivity locale={l} events={events} failed={failed}/>}
+ </section>
 }
