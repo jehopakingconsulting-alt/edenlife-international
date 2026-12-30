@@ -64,7 +64,7 @@ export function Institution({locale,index}:{locale:Locale,index:0|1}){
  <p className="max-w-3xl text-lg leading-8 text-sky-50">{t.intro}</p>
  </div></div>
  <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[1.45fr_1fr] lg:gap-20">
- <section><h2 className="mb-3 text-3xl font-bold">{t.title}</h2>
+ <section id={index===1?"mission":undefined} className="scroll-mt-24"><h2 className="mb-3 text-3xl font-bold">{t.title}</h2>
  {t.points.map(([name,desc],i)=><div key={name} className="flex gap-5 border-b border-slate-200 py-5">
  <span aria-hidden className="pt-1 text-sm font-bold text-sky-700">0{i+1}</span>
  <div><h3 className="text-lg font-bold">{name}</h3><p className="mt-1 leading-7 text-slate-600">{desc}</p></div>
