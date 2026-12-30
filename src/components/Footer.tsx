@@ -38,8 +38,8 @@ export function Footer(){
  </div>
  <div className="flex flex-wrap items-center justify-between gap-5">
  <p className="text-xs leading-5 text-slate-300">© {new Date().getFullYear()} EDENLIFE International. {f("rights")}</p>
- <div className="ml-auto flex items-center gap-3">
- <span className="inline-flex items-center gap-2 font-semibold text-sky-200"><Globe2 aria-hidden size={17}/>{{fr:"Langue",en:"Language",es:"Idioma"}[l]}</span>
+ <div className="ml-auto flex items-center gap-3 pr-28 min-[1500px]:pr-0">
+ <span className="hidden items-center gap-2 font-semibold text-sky-200 min-[420px]:inline-flex"><Globe2 aria-hidden size={17}/>{{fr:"Langue",en:"Language",es:"Idioma"}[l]}</span>
  <div className="rounded-full bg-white [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:font-bold [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-sky-400"><LanguageSwitcher footer/></div>
  </div></div>
  </div></footer>
