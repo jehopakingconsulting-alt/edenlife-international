@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   Heart,
@@ -15,45 +15,39 @@ import {
   EyeOff,
   FileText,
   Sparkles,
-  Users,
   Loader2,
-  CheckCircle2,
 } from "lucide-react";
 
 const AMOUNTS = [10, 25, 50, 100, 250, 500];
 
 export default function DonatePage() {
+  const locale=useLocale();
+  const [failed,setFailed]=useState(false);
   const t = useTranslations("donate");
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
   const [selectedAmount, setSelectedAmount] = useState<number | null>(50);
   const [customAmount, setCustomAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("stripe");
+
   const [fund, setFund] = useState("general");
   const [message, setMessage] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [receipt, setReceipt] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+
 
   const activeAmount = selectedAmount ?? (Number(customAmount) || 0);
 
-  // Check URL params for success/cancelled
-  if (typeof window !== "undefined") {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("success") === "true" && !success) {
-      setSuccess(true);
-    }
-  }
-
   async function handleDonate() {
-    if (activeAmount < 1) return;
+    if (loading || activeAmount < 1) return;
+    setFailed(false);
+    try {
     setLoading(true);
 
     const res = await fetch("/api/donate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: activeAmount,
+        amount: activeAmount, locale,
         currency: "cad",
         frequency,
         fund,
@@ -64,16 +58,17 @@ export default function DonatePage() {
     });
 
     const data = await res.json();
-    if (data.url) {
+    if (res.ok && data.url) {
       window.location.href = data.url;
-    } else {
-      setLoading(false);
+    } else throw new Error();
+    } catch {
+      setFailed(true);setLoading(false);
     }
   }
 
   return (
     <section className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-950 py-12">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
         {/* Header */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 mb-4">
@@ -85,7 +80,7 @@ export default function DonatePage() {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Donation Form */}
           <div className="lg:col-span-2 space-y-6">
             {/* Frequency */}
@@ -140,7 +135,7 @@ export default function DonatePage() {
                   $
                 </span>
                 <input
-                  type="number"
+                  type="number" min={1} step="0.01" aria-label={t("custom_amount")}
                   placeholder={t("custom_amount")}
                   value={customAmount}
                   onChange={(e) => {
@@ -188,96 +183,7 @@ export default function DonatePage() {
               <label className="block text-sm font-medium mb-3">
                 {t("payment_method")}
               </label>
-              <div className="flex gap-2 mb-6">
-                {[
-                  { id: "stripe", label: t("stripe"), color: "bg-indigo-600" },
-                  { id: "paypal", label: t("paypal"), color: "bg-yellow-500" },
-                  { id: "moncash", label: t("moncash"), color: "bg-red-500" },
-                ].map((method) => (
-                  <button
-                    key={method.id}
-                    onClick={() => setPaymentMethod(method.id)}
-                    className={`flex-1 rounded-lg py-2.5 text-sm font-medium border-2 transition-colors ${
-                      paymentMethod === method.id
-                        ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-600"
-                        : "border-gray-200 dark:border-gray-700"
-                    }`}
-                  >
-                    {method.label}
-                  </button>
-                ))}
-              </div>
-
-              {paymentMethod === "stripe" && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1.5">
-                      {t("name_on_card")}
-                    </label>
-                    <input
-                      type="text"
-                      className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1.5">
-                      {t("card_number")}
-                    </label>
-                    <div className="relative">
-                      <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <input
-                        type="text"
-                        placeholder="4242 4242 4242 4242"
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-sm font-medium mb-1.5">
-                        {t("expiry")}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="MM/AA"
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1.5">
-                        {t("cvc")}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="123"
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {paymentMethod === "paypal" && (
-                <div className="text-center py-8">
-                  <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-yellow-100 text-yellow-600 mb-3">
-                    <span className="text-2xl font-bold">P</span>
-                  </div>
-                  <p className="text-sm text-gray-500">
-                    Vous serez redirigé vers PayPal
-                  </p>
-                </div>
-              )}
-
-              {paymentMethod === "moncash" && (
-                <div className="text-center py-8">
-                  <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-red-100 text-red-600 mb-3">
-                    <span className="text-2xl font-bold">M</span>
-                  </div>
-                  <p className="text-sm text-gray-500">
-                    Vous serez redirigé vers MonCash
-                  </p>
-                </div>
-              )}
+              <p className="flex items-center gap-3 text-sm"><CreditCard className="shrink-0"/>{{fr:"Saisissez vos informations de paiement sur la page Stripe.",en:"Enter payment details on the Stripe checkout page.",es:"Introduzca sus datos de pago en la página de Stripe."}[locale as "fr"|"en"|"es"]}</p>
             </div>
 
             {/* Options */}
@@ -308,15 +214,7 @@ export default function DonatePage() {
               </div>
             </div>
 
-            {/* Success */}
-            {success && (
-              <div className="flex items-center gap-2 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-600">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                {t("thank_you")}
-              </div>
-            )}
-
-            {/* Submit */}
+            {failed&&<p role="alert" className="my-4 text-red-700">{{fr:"Paiement indisponible. Veuillez réessayer plus tard.",es:"Pago no disponible. Inténtelo más tarde.",en:"Payment unavailable. Please try again later."}[locale as "fr"|"en"|"es"]}</p>}
             <button
               onClick={handleDonate}
               disabled={loading || activeAmount < 1}
@@ -337,7 +235,7 @@ export default function DonatePage() {
             </p>
           </div>
 
-          {/* Sidebar — Impact + Recent Donors */}
+          {/* Sidebar — Impact */}
           <div className="lg:col-span-1 space-y-6">
             {/* Impact */}
             <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6">
@@ -361,41 +259,6 @@ export default function DonatePage() {
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       {item.text}
                     </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Recent Donors */}
-            <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6">
-              <h3 className="flex items-center gap-2 text-lg font-semibold mb-4">
-                <Users className="h-5 w-5 text-blue-500" />
-                {t("recent_donors")}
-              </h3>
-              <div className="space-y-3">
-                {[
-                  { name: "Marie L.", amount: "$100", time: "2h" },
-                  { name: t("anonymous_donor"), amount: "$250", time: "5h" },
-                  { name: "Pierre K.", amount: "$50", time: "8h" },
-                  { name: "Sophie M.", amount: "$25", time: "12h" },
-                  { name: t("anonymous_donor"), amount: "$500", time: "1j" },
-                ].map((donor, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-xs font-bold text-blue-600">
-                        {donor.name[0]}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">{donor.name}</p>
-                        <p className="text-xs text-gray-400">{donor.time}</p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-semibold text-green-600">
-                      {donor.amount}
-                    </span>
                   </div>
                 ))}
               </div>

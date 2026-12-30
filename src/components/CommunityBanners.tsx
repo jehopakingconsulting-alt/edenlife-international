@@ -69,7 +69,7 @@ export function Ecosystem({locale,names,title,intro}:{locale:Locale;names:readon
  <header className="mx-auto max-w-5xl px-6 text-center"><p className="text-sm font-bold uppercase tracking-widest text-amber-300">{t[2]}</p><h2 className="my-4 text-3xl font-bold sm:text-4xl">{title}</h2><p className="mx-auto max-w-3xl leading-7 text-blue-100">{intro}</p></header>
  <div className={styles.strip} ref={strip} onPointerDown={()=>run(false)} onFocus={()=>run(false)} onMouseEnter={()=>hover.current=true} onMouseLeave={()=>hover.current=false}>
  {[0,1].map(rep=><div className={styles.row} aria-hidden={rep!==0} key={rep}>{items.map(({name,id})=>{
- const logo=<Image src={"/eden/"+id+(id==="network-hbc"?".svg":".webp")} width={174} height={96} loading="lazy" alt={name} className="h-24 w-full object-contain"/>;
+ const logo=<Image src={"/eden/"+id+(id==="network-hbc"?".svg":".webp")} width={176} height={96} loading="lazy" alt={name} className="h-auto w-full max-h-24 object-contain"/>;
  return id==="network-hbc"?<a key={id} className={styles.tile} href="https://haitibizconnect.com/" tabIndex={rep?-1:0}>{logo}</a>:<div className={styles.tile} key={id}>{logo}</div>
  })}</div>)}</div>
  <div className="flex justify-center gap-3">{[-1,0,1].map(i=><button key={i} type="button" aria-label={i<0?t[12]:i>0?t[13]:running?t[1]:t[0]} className="rounded-full border border-white/40 p-3 hover:bg-white/20" onClick={()=>{if(i){run(false);shift(i*214)}else run(!running)}}>{i<0?<ChevronLeft/>:i>0?<ChevronRight/>:running?<Pause/>:<Play/>}</button>)}</div>

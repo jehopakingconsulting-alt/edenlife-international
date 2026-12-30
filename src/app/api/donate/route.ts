@@ -11,6 +11,7 @@ export async function POST(request: Request) {
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const body = await request.json();
+  const locale=body.locale==="es"||body.locale==="en"?body.locale:"fr";
   const { amount, currency = "cad", frequency, fund, anonymous, message, receipt } = body;
 
   if (!amount || amount < 1) {
@@ -61,8 +62,8 @@ export async function POST(request: Request) {
         },
       ],
       metadata,
-      success_url: `${request.headers.get("origin")}/fr/donate?success=true`,
-      cancel_url: `${request.headers.get("origin")}/fr/donate?cancelled=true`,
+      success_url: `${request.headers.get("origin")}/${locale}/donate?success=true`,
+      cancel_url: `${request.headers.get("origin")}/${locale}/donate?cancelled=true`,
       customer_email: user?.email || undefined,
     });
 
@@ -86,8 +87,8 @@ export async function POST(request: Request) {
       },
     ],
     metadata,
-    success_url: `${request.headers.get("origin")}/fr/donate?success=true`,
-    cancel_url: `${request.headers.get("origin")}/fr/donate?cancelled=true`,
+    success_url: `${request.headers.get("origin")}/${locale}/donate?success=true`,
+    cancel_url: `${request.headers.get("origin")}/${locale}/donate?cancelled=true`,
     customer_email: user?.email || undefined,
   });
 

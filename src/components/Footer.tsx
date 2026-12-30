@@ -1,4 +1,5 @@
 import {useLocale,useTranslations} from "next-intl";
+import Newsletter from "./Newsletter";
 import Image from "next/image";
 import {LanguageSwitcher} from "./LanguageSwitcher";
 import {ArrowUpRight,Globe2} from "lucide-react";
@@ -15,17 +16,18 @@ export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
  const groups=[
   [[nav("home"),""],[nav("projects"),"/projects"],[t[2],"/blog"],[t[3],"/media"],[nav("events"),"/events"]],
-  [[t[4],"/register"],[t[5],"/ambassadors"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
+  [[t[4],"/register"],[t[5],"/ambassadors"],[{fr:"Espace partenaires",en:"Partner hub",es:"Espacio de socios"}[l],"/partenaires"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
  ];
  const heading="mb-4 text-xs font-extrabold uppercase tracking-[.14em] text-sky-300";
  return <footer id="footer" className="border-t-4 border-sky-400 bg-[#061f40] text-sm text-slate-200">
  <div className="mx-auto max-w-7xl px-5 pb-24 pt-12 md:px-8">
+ <Newsletter locale={l}/>
  <div className="grid gap-9 lg:grid-cols-[1.25fr_1.7fr_1.2fr]">
  <div><a href={"/"+l} className="inline-block rounded-xl bg-white px-4 py-2">
  <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={176} height={76} className="h-16 w-auto"/></a>
  <p className="my-3 font-bold text-sky-300">{f("slogan")}</p>
  <p className="max-w-sm leading-6">{f("description")}</p></div>
- <div className="grid grid-cols-2 gap-4">{groups.map((links,i)=><nav aria-label={t[i]} key={t[i]}>
+ <div className="grid min-[420px]:grid-cols-2 gap-4">{groups.map((links,i)=><nav aria-label={t[i]} key={t[i]}>
  <h2 className={heading}>{t[i]}</h2>
  <ul>{links.map(([label,path])=><li key={path}><a className="inline-block py-2 hover:text-sky-300 hover:underline" href={`/${l}${path}`}>{label}</a></li>)}</ul></nav>)}</div>
  <nav aria-label={institution[l][0]}><h2 className={heading}>{institution[l][0]}</h2>

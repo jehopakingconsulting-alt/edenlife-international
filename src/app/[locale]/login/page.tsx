@@ -1,4 +1,5 @@
 "use client";
+import {useFormReady} from "@/components/useFormReady";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "next-intl";
@@ -12,6 +13,7 @@ const formCopy = {
  es:{title:"Iniciar sesión",subtitle:"Acceda a su espacio EDENLIFE",email:"Correo electrónico",password:"Contraseña",submit:"Iniciar sesión",forgot:"¿Olvidó su contraseña?",reset:"Enviar solicitud de restablecimiento",sent:"Si este correo está asociado a una cuenta, recibirá instrucciones cuando el servicio de correo esté disponible.",error:"No se pudo iniciar sesión. Verifique los datos o inténtelo más tarde.",back:"Volver al inicio de sesión",register:"Ser miembro",pending:"Volver al sitio"}
 } as const;
 export default function LoginPage() {
+ const ready=useFormReady();
   const locale=localeOf(useLocale()), t=formCopy[locale];
   const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(false),[recovery,setRecovery]=useState(false),[sent,setSent]=useState(false);
   async function submit(e:React.FormEvent) {
@@ -20,7 +22,8 @@ export default function LoginPage() {
     try {
       const supabase=createClient();
       if(recovery) {
-        await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/api/auth/callback?locale="+locale+"&purpose=recovery"});
+        const result=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/api/auth/callback?locale="+locale+"&purpose=recovery"});
+        if(result.error)throw result.error;
         // Identical message for known and unknown email addresses.
         setSent(true);
       } else {
@@ -29,7 +32,7 @@ export default function LoginPage() {
         window.location.assign("/"+locale+"/dashboard");
         return;
       }
-    } catch { if(recovery)setSent(true);else setError(true); }
+    } catch { setError(true); }
     finally {setBusy(false);}
   }
   return <section className="min-h-[65vh] bg-slate-50 px-6 py-14">
@@ -37,14 +40,14 @@ export default function LoginPage() {
       <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={180} height={55} className="mx-auto h-12 w-auto"/>
       <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-8">
         <h1 className="text-2xl font-bold">{recovery?t.forgot:t.title}</h1><p className="mt-2 text-slate-600">{t.subtitle}</p>
-        {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{t.error}</p>}
+        {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{recovery?{fr:"Demande impossible pour le moment. Réessayez plus tard.",en:"Unable to request a reset. Please try later.",es:"No se pudo solicitar el cambio. Inténtelo más tarde."}[locale]:t.error}</p>}
         {sent&&<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.sent}</p>}
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <label className="block text-sm font-semibold">{t.email}<input type="email" required autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>
-          {!recovery&&<label className="block text-sm font-semibold">{t.password}<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>}
-          <button type="submit" disabled={busy} className="w-full rounded-xl bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{recovery?t.reset:t.submit}</button>
+        <form method="post" onSubmit={submit} className="mt-6 space-y-4">
+          <label className="block text-sm font-semibold">{t.email}<input disabled={!ready} type="email" required autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>
+          {!recovery&&<label className="block text-sm font-semibold">{t.password}<input disabled={!ready} type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>}
+          <button type="submit" disabled={!ready||busy} className="w-full rounded-xl bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{recovery?t.reset:t.submit}</button>
         </form>
-        <button type="button" disabled={busy} onClick={()=>{setRecovery(!recovery);setPassword("");setSent(false);setError(false);}} className="mt-4 text-sm font-semibold text-blue-700">{recovery?t.back:t.forgot}</button>
+        <button type="button" disabled={!ready||busy} onClick={()=>{setRecovery(!recovery);setPassword("");setSent(false);setError(false);}} className="mt-4 text-sm font-semibold text-blue-700">{recovery?t.back:t.forgot}</button>
         <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-blue-700"><Link href={"/"+locale+"/register"}>{t.register}</Link><Link href={"/"+locale}>{t.pending}</Link></div>
       </div>
     </div>

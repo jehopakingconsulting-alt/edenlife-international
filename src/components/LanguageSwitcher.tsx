@@ -25,7 +25,7 @@ export function LanguageSwitcher({footer=false}:{footer?:boolean}={}) {
         if (target.href !== window.location.href) window.location.replace(target.href);
         return;
       }
-      router.replace(pathname, { locale: locale as "fr" | "en" | "es" });
+      router.replace(pathname + window.location.search + window.location.hash, { locale: locale as "fr" | "en" | "es" });
     });
   }
 
@@ -40,10 +40,10 @@ export function LanguageSwitcher({footer=false}:{footer?:boolean}={}) {
           lang={locale}
           onClick={() => switchLocale(locale)}
           disabled={isPending}
-          className={`px-1.5 py-2 text-xs sm:px-2 font-medium rounded-full transition-colors ${
+          className={`min-h-10 min-w-8 px-1.5 py-2 text-xs sm:px-2 font-medium rounded-full transition-colors ${
             currentLocale === locale
               ? "bg-blue-600 text-white"
-              : "text-gray-500 hover:text-blue-600"
+              : "text-gray-600 hover:text-blue-600"
           }`}
         >
           {localeLabels[locale]}

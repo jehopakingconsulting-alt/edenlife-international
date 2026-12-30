@@ -6,13 +6,18 @@ import { cookies } from "next/headers";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { first_name, last_name, email, phone, country, subject, message, website } = body ?? {};
+    const { partner,organization,kind,first_name, last_name, email, phone, country, subject, message, website } = body ?? {};
 
     // Honeypot: silently accept automated submissions without storing them.
     if (typeof website === "string" && website.trim()) {
       return NextResponse.json({ success: true });
     }
 
+    if (partner && (typeof organization!=="string" || !organization.trim() || organization.length>100 ||
+      typeof kind!=="string" || !kind.trim() || kind.length>40 || !country ||
+      subject!=="[PARTENARIAT] "+organization.trim()+" · "+kind)) {
+      return NextResponse.json({error:"Invalid partnership"},{status:400});
+    }
     if (
       (country!=null&&!countries.some(r=>r[0]===country)) ||
       typeof first_name !== "string" || !first_name.trim() || first_name.length > 80 ||
