@@ -1,3 +1,4 @@
+import {cache} from "react";
 import {CommunityActivity,Spotlight} from "./NewsSpotlight";
 import {topicIndex,topics} from "./CommunityTopics";
 import {art,pastoral,slugs} from "./Pastoral";
@@ -16,9 +17,7 @@ const words={
 };
 const focus={fr:"À la une",en:"In focus",es:"En portada"};
 const thumb=(id:string)=>"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
-export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Locale;page?:number;full?:boolean}){
- if(!Number.isInteger(page)||page<1||page>1000)notFound();
- const t=words[l],base="/"+l+"/blog",Heading=full?"h1":"h2";
+const published=cache(async(page:number)=>{
  let rows:Post[]=[],failed=false;
  if(identityPreview()){
   try{
@@ -28,6 +27,18 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
    else rows=r.data;
   }catch{failed=true}
  }
+ return {rows,failed};
+});
+export async function CommunityButton({locale:l}:{locale:Locale}){
+ const {rows,failed}=await published(1);
+ const latest=rows.slice(0,12);
+ const events=latest.map(p=>({id:p.id,date:p.release_at,kind:topicIndex(p.occasion)})).filter(e=>e.kind>=0&&e.kind<3);
+ return <CommunityActivity locale={l} events={events} failed={failed}/>;
+}
+export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Locale;page?:number;full?:boolean}){
+ if(!Number.isInteger(page)||page<1||page>1000)notFound();
+ const t=words[l],base="/"+l+"/blog",Heading=full?"h1":"h2";
+ const {rows,failed}=await published(page);
  const visible=full?rows.slice(0,12):rows.slice(0,12).filter(p=>topicIndex(p.occasion)!==3).slice(0,2);
  const cards=visible.map(p=>({
   key:"news-"+p.id,lang:p.lang,date:p.release_at,title:p.title,body:p.body,
@@ -51,7 +62,7 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
  es:["Descubrimiento","Energía limpia","Aprender los oficios de la energía solar","¿Cómo contribuye la formación profesional al desarrollo sostenible? Conozca las áreas de acción de EDENLIFE.","Explorar nuestras áreas","Alianza","EDENLIFE y Mission AGAPE reúnen a pastores de Haití","Para Canadá 2027, las dos organizaciones combinan la formación bíblica con el apoyo a las familias.","Conocer la formación"]
  }[l];
  const latest=rows.slice(0,12);
- const events=latest.map(p=>({id:p.id,date:p.release_at,kind:topicIndex(p.occasion)})).filter(e=>e.kind>=0&&e.kind<3);
+
  const partner=latest.find(p=>topicIndex(p.occasion)===3);
  const carousel=!full&&page===1&&cards.length>0;
  const stories=carousel?[
@@ -92,6 +103,6 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
  {!failed&&cards.length===0&&<p>{t[5]}</p>}
  <div className="mt-5 flex flex-wrap gap-6 font-bold underline">{full&&page>1&&<a href={base+"?page="+(page-1)}>{t[7]}</a>}{full&&rows.length>12&&page<1000&&<a href={base+"?page="+(page+1)}>{t[8]}</a>}</div>
  </div>
- {!full&&page===1&&<CommunityActivity locale={l} events={events} failed={failed}/>}
+
  </section>
 }
