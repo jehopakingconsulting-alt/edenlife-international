@@ -85,6 +85,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  <p className="text-sm font-bold tracking-wide text-amber-200">{["EDENLIFE International",scope.data.dg?"DG":"",...roles].filter(Boolean).join(" · ")}</p>
  <h1 className="my-3 text-3xl font-bold sm:text-4xl">{t[0]}</h1>
  <nav className="flex flex-wrap gap-4 text-sm underline"><Link href={portalPath(locale,ctx.role)}>{t[1]}</Link><Link href={link("governance")}>{t[20]}</Link><Link href={institutional}>{t[12]}</Link><Link href={link("territorial-reports")}>{t[25]}</Link></nav></header>
+ {identityPreview()&&(issuer||supervisor)&&<Link className="block rounded-xl border bg-white p-4 font-bold text-blue-900" href={"/"+locale+"/dashboard/territories"+(country?"?country="+country:"")}>{({fr:"Organisation territoriale",en:"Territorial organization",es:"Organización territorial"})[locale]} →</Link>}
  <form className={card+" grid items-end gap-3 sm:grid-cols-3"}>
  <label className="min-w-0">{t[3]}<CountryPicker locale={locale} areas={countries} initial={country} key={country} required/></label>
  <label className="min-w-0">{t[4]}<input className={field} name="month" type="month" required defaultValue={month}/></label>
