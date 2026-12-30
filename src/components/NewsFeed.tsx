@@ -3,7 +3,8 @@ import Image from "next/image";
 import {ArrowRight,Newspaper} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import {identityPreview} from "@/lib/portal/dc08m";
-import {clips,type Post} from "@/lib/portal/dc08r";
+import {marathon} from "./Marathon";
+import {type Post} from "@/lib/portal/dc08r";
 import type {Locale} from "@/lib/portal/access";
 import {notFound} from "next/navigation";
 const words={
@@ -12,17 +13,6 @@ const words={
  es:["Noticias y acciones de ELI","Aquí y en el mundo","Todas las noticias","Volver a ver","El servicio no está disponible temporalmente.","Aún no hay publicaciones nuevas.","Leer más","Página anterior","Página siguiente","Ver vídeo","Proponer una noticia"]
 };
 const focus={fr:"À la une",en:"In focus",es:"En portada"};
-const highlights={
- fr:[
- ["Médias · Haïti","La voix d’EDENLIFE, d’Haïti au monde","Trois vidéos présentent la mission d’EDENLIFE, ses ambassadeurs et sa vision pour l’avenir d’Haïti.","Voir les vidéos"]
- ],
- en:[
- ["Media · Haiti","EDENLIFE’s voice from Haiti to the world","Three videos introduce EDENLIFE’s mission, its ambassadors and its vision for Haiti’s future.","Watch the videos"]
- ],
- es:[
- ["Medios · Haití","La voz de EDENLIFE, de Haití al mundo","Tres vídeos presentan la misión de EDENLIFE, sus embajadores y su visión para el futuro de Haití.","Ver los vídeos"]
- ]
-};
 const thumb=(id:string)=>"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
 export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Locale;page?:number;full?:boolean}){
  if(!Number.isInteger(page)||page<1||page>1000)notFound();
@@ -36,20 +26,22 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
    else rows=r.data;
   }catch{failed=true}
  }
- const visible=rows.slice(0,full?12:3);
+ const visible=rows.slice(0,full?12:2);
  const cards=visible.map(p=>({
   key:"news-"+p.id,lang:p.lang,date:p.release_at,title:p.title,body:p.body,
   tag:[p.country,p.department,p.occasion,p.lang.toUpperCase()].filter(Boolean).join(" · "),
   image:p.asset?thumb(p.asset):"",action:full?t[9]:t[6],
   url:full?(p.asset?"https://www.youtube.com/watch?v="+p.asset:""):base+"#news-"+p.id,
  }));
- if(page===1&&cards.length<3){
-  const paths=[...slugs.map(s=>"/blog/"+s),"/media?section=tv"];
-  const images=[...art,thumb(clips[0][0])];
-  for(const [i,[tag,title,body,action]] of [...pastoral[l].map(a=>[...a.slice(0,3),t[6]]),...highlights[l]].entries()){
-   if(cards.length>=3)break;
+ if(page===1){
+  const paths=slugs.map(s=>"/blog/"+s);
+  const images=art;
+  for(const [i,[tag,title,body,action]] of pastoral[l].map(a=>[...a.slice(0,3),t[6]]).entries()){
+   if(cards.length>=2)break;
    if(!cards.some(c=>c.title===title))cards.push({key:"focus-"+i,lang:l,date:"",tag,title,body,action,image:images[i],url:"/"+l+paths[i]});
   }
+  const [tag,title,body,action]=marathon[l];
+  cards.splice(2,0,{key:"marathon",lang:l,date:"",tag,title,body,action,image:"/eli/marathon.webp",url:base+"/marathon-avenir-2026"});
  }
  return <section id="news" aria-labelledby="news-title" className="scroll-mt-24 bg-[#f1f7fc] text-[#062e58]">
  <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">

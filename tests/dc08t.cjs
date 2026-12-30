@@ -18,6 +18,7 @@ mocks["@/lib/supabase/server"]={createClient:async()=>({rpc:async(name,args)=>{
  return fail?{error:true}:{data:Array.from({length:count},(_,i)=>({id:"sample"+i,title:"ELI-"+i+"-title",body:"<b>sample</b>",country:"Haïti",department:"Nord",lang:"fr",reason:"private-text",release_at:"2026-12-29T12:00:00Z"}))};
 }})};
 mocks["./Pastoral"]=load("components/Pastoral.ts");
+mocks["./Marathon"]=load("components/Marathon.ts");
 const feed=load("components/NewsFeed.tsx").default,footer=load("components/Footer.tsx").Footer;
 (async()=>{
  for(lang of ["fr","en","es"]){
@@ -37,7 +38,8 @@ const feed=load("components/NewsFeed.tsx").default,footer=load("components/Foote
    const home=await view({});
    if(!count)for(const slug of ["canada-2027","assurance-pastorale"])assert.ok(home.includes("/"+lang+"/blog/"+slug));
    assert.equal((home.match(/<article /g)||[]).length,3);
-   assert.equal((home.match(/id="focus-/g)||[]).length,Math.max(0,3-count));
+   assert.equal((home.match(/id="focus-/g)||[]).length,Math.max(0,2-count));
+   assert.ok(home.split("<article ")[3].includes("/"+lang+"/blog/marathon-avenir-2026"));
    assert.equal((home.match(/row-span-2/g)||[]).length,1);
    assert.ok(home.includes(({fr:"À la une",en:"In focus",es:"En portada"})[lang]));
   }

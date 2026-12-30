@@ -104,7 +104,7 @@ export default async function Pilotage({params,searchParams}:{params:Promise<{lo
  {totals.review.map(r=><Link className="mt-2 block underline" key={r.unit_id} href={link("governance",r.unit_id)}>{r.unit_name} · {t[13]} {r.missing} · {t[14]} {r.late}</Link>)}</div>}</section>}
  {!!totals.regions.length&&<section className={card}><h2 className="text-xl font-bold">{t[15]}</h2><p className="mb-4 text-sm">{t[28]}</p>
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{totals.regions.map(x=><Link key={x.unit_id} href={link("governance",x.unit_id)} className="rounded-xl border p-4 hover:bg-blue-50"><strong>{x.unit_name} →</strong><p>{t[16]} · {x.waiting}</p><p>{t[17]} · {x.approved} / {x.goal}</p><progress aria-label={x.unit_name+" "+t[17]} className="w-full accent-teal-700" value={Math.min(x.approved,x.goal)} max={x.goal}/></Link>)}</div></section>}</>}
- {issuer&&<section className={card}><h2 className="text-xl font-bold">{t[18]}</h2>
+ {issuer&&<section id="seats" className={card+" scroll-mt-28"}><h2 className="text-xl font-bold">{t[18]}</h2>
  <form className="my-4 grid gap-3 sm:grid-cols-2 sm:items-end"><input type="hidden" name="country" value={country}/><input type="hidden" name="month" value={month}/>
  <label>{t[19]}<select name="unit" defaultValue={unit} className={field}>{units?.data?.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="rounded-xl border p-2">{t[5]}</button></form>
  {!seatError&&seats.length>0&&<dl className="my-4 grid gap-2 sm:grid-cols-3">{["issue","invite","mandate"].map((kind,i)=><div key={kind} className="rounded-xl bg-slate-50 p-3"><dt>{l[25+i]}</dt><dd className="text-2xl font-bold">{seats.filter(x=>x.kind===kind).length}</dd></div>)}</dl>}

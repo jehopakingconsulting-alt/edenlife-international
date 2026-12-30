@@ -68,6 +68,7 @@ export default async function GovernancePage({params,searchParams}:{params:Promi
  {enabled&&<Link className="block rounded-xl border bg-white p-4 font-bold text-blue-900" href={"/"+locale+"/dashboard/personnel"}>{locale==="fr"?"Annuaire du personnel":locale==="en"?"Staff directory":"Directorio del personal"} →</Link>}
  {enabled&&<Link className="block rounded-xl border bg-white p-4 font-bold text-blue-900" href={"/"+locale+"/dashboard/office"}>{locale==="fr"?"Secrétariat général":locale==="en"?"General Secretariat":"Secretaría general"} →</Link>}
  {enabled&&<nav className="flex flex-wrap gap-4 rounded-xl border bg-white p-4 font-semibold text-blue-900 underline">
+ {scope.dg&&<Link href={"/"+locale+"/dashboard/global"+(country?"?country="+country:"")}>{({fr:"Déploiement mondial",en:"Global network",es:"Red mundial"})[locale]}</Link>}
  {scope.dg&&<Link href={"/"+locale+"/dashboard/command"}>{locale==="fr"?"Centre de commandement":locale==="en"?"Command center":"Centro de mando"}</Link>}
  <Link href={"/"+locale+"/dashboard/decisions"}>{locale==="fr"?"Suivi des décisions":locale==="en"?"Decision tracking":"Seguimiento de decisiones"}</Link></nav>}
  {feed&&<Notices key={String(history)+notices} user={ctx.userId} locale={locale} rows={feed.data??[]} register={history} page={notices} failed={!!feed.error}/>}

@@ -52,7 +52,7 @@ export default async function Command({params,searchParams}:{params:Promise<{loc
  <nav className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold underline underline-offset-4">
  <Link href={portalPath(locale,ctx.role)}>{t[2]}</Link><Link href={root+"governance"}>{t[52]}</Link>
  <Link href={root+"personnel"}>{t[48]}</Link><Link href={root+"decisions"}>{t[31]}</Link><Link href={root+"office"}>{t[17]}</Link>
- <a href="#calendar">{t[28]}</a></nav></header>
+ <Link href={root+"global?country="+country}>{({fr:"Déploiement mondial",en:"Global network",es:"Red mundial"})[locale]}</Link><a href="#calendar">{t[28]}</a></nav></header>
  <form className={panel+" grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"}>
  <label className="min-w-0">{t[3]}<CountryPicker locale={locale} areas={countries} initial={country} key={country} required/></label>
  <label className="min-w-0">{t[4]}<input name="month" type="month" min="2000-01" max="2100-12" required defaultValue={month} className={field}/></label>
