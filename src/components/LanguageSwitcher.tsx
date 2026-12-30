@@ -19,8 +19,13 @@ export function LanguageSwitcher({footer=false}:{footer?:boolean}={}) {
 
   function switchLocale(locale: string) {
     startTransition(() => {
-      const target = footer ? pathname + window.location.search + window.location.hash : pathname;
-      router.replace(target, { locale: locale as "fr" | "en" | "es", ...(footer ? {scroll:false} : {}) });
+      if (footer) {
+        const target = new URL(window.location.href);
+        target.pathname = target.pathname.replace(/^\/(fr|en|es)(?=\/|$)/, "/" + locale);
+        if (target.href !== window.location.href) window.location.replace(target.href);
+        return;
+      }
+      router.replace(pathname, { locale: locale as "fr" | "en" | "es" });
     });
   }
 
