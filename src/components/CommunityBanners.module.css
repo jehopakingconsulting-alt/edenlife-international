@@ -5,3 +5,33 @@
 .tile{display:flex;width:200px;height:136px;margin-inline:7px;flex-direction:column;justify-content:center;align-items:center;background:white;border-radius:16px;gap:10px;padding:10px;text-align:center}
 @keyframes travel{to{transform:translateX(-25%)}}
 @media(prefers-reduced-motion:reduce){.rail{animation:none}}
+.pastors{position:relative;overflow:hidden;scroll-margin-top:6rem;color:white;background:#06274c;touch-action:pan-y pinch-zoom;--edge:max(6vw,calc(50% - 610px))}
+.stage{display:grid;--shift:100%}
+.stage[data-back=true]{--shift:-100%}
+.scene{position:relative;grid-area:1/1;min-width:0;display:grid;align-items:center;background:linear-gradient(120deg,#051d3b,#0b467c)}
+.scene:nth-child(2){background:linear-gradient(115deg,#043c45,#086762)}
+.scene:nth-child(3){background:linear-gradient(115deg,#191e43,#363768)}
+.scene[data-state=hidden]{visibility:hidden}
+.scene[data-state=in]{animation:enter .42s cubic-bezier(.22,.75,.28,1) both}
+.scene[data-state=out]{animation:leave .42s cubic-bezier(.22,.75,.28,1) both}
+@keyframes enter{from{transform:translateX(var(--shift))}to{transform:none}}
+@keyframes leave{to{transform:translateX(calc(-1 * var(--shift)));visibility:hidden}}
+.art{position:absolute;inset:0 0 0 45%;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.art img{object-position:55% 42%}
+.scene:first-child img{object-position:70% 55%}
+.story{position:relative;margin:3.75rem 51% 7.5rem var(--edge)}
+.story h2{font-size:clamp(2.2rem,3.5vw,3.65rem);line-height:1.06;font-weight:800;letter-spacing:-.035em;text-wrap:balance;margin:1rem 0 1.25rem}
+.controls{position:absolute;bottom:2.25rem;left:var(--edge);display:flex;align-items:center;gap:.5rem}
+.controls button{width:44px;height:44px;border:1px solid #ffffff80;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.controls button:hover{background:#ffffff30}
+.pastors :focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:760px){
+ .art{inset:0 0 auto;height:clamp(200px,56vw,340px);mask-image:linear-gradient(#000 68%,transparent)}
+ .story{margin:calc(clamp(200px,56vw,340px) - .25rem) var(--edge) 6.5rem;align-self:start}
+ .story h2{font-size:clamp(1.9rem,7vw,2.6rem)}
+ .controls{bottom:1.6rem;gap:.35rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene[data-state=in],.scene[data-state=out]{animation:none}
+ .scene[data-state=out]{visibility:hidden}
+}

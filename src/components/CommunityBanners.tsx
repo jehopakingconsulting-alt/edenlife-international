@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import {useEffect,useState,useMemo} from "react";
+import {useEffect,useState,useMemo,useRef} from "react";
 import {ArrowRight,Pause,Play,ChevronLeft,ChevronRight} from "lucide-react";
 import type {Locale} from "@/lib/portal/access";
 import styles from "./CommunityBanners.module.css";
@@ -42,13 +42,68 @@ export function Ecosystem({locale,names,title,intro}:{locale:Locale;names:readon
  <div className="flex justify-center gap-3">{[-1,0,1].map(i=><button key={i} type="button" aria-label={i<0?t[12]:i>0?t[13]:running?t[1]:t[0]} className="rounded-full border border-white/40 p-3 hover:bg-white/20" onClick={()=>{if(i){run(false);move((step+i+names.length)%names.length)}else run(!running)}}>{i<0?<ChevronLeft/>:i>0?<ChevronRight/>:running?<Pause/>:<Play/>}</button>)}</div>
  <MobilePass locale={locale}/></section>
 }
+const campaigns={
+ fr:[
+ ["Unissons nos Églises pour Haïti.","Dans votre département, réunissez des pasteurs autour d’un projet qui répond aux besoins des familles."],
+ ["De la Bible au terrain.","Canada 2027 avec Mission AGAPE. Découvrez comment la formation biblique holistique prépare les pasteurs à accompagner les familles.","Découvrir la formation"],
+ ["Qui veille sur ceux qui nous guident ?","EDENLIFE prépare une assurance pastorale en Haïti. Lancement prévu en juin 2027.","Lire l’annonce"]],
+ en:[
+ ["Let’s unite our churches for Haiti.","Bring pastors together in your area to build a project that meets the needs of local families."],
+ ["From Scripture to service.","Canada 2027 with Mission AGAPE. Discover how holistic Bible training prepares pastors to support families.","Explore the training"],
+ ["Who cares for those who guide us?","EDENLIFE is preparing a pastoral insurance program in Haiti. Launch planned for June 2027.","Read the announcement"]],
+ es:[
+ ["Unamos nuestras iglesias por Haití.","Reúna a los pastores de su zona para crear un proyecto que responda a las necesidades de las familias."],
+ ["De la Biblia a la acción.","Canadá 2027 con Mission AGAPE. Descubra cómo la formación bíblica holística prepara a los pastores para acompañar a las familias.","Conocer la formación"],
+ ["¿Quién cuida a quienes nos guían?","EDENLIFE prepara un seguro pastoral en Haití. Lanzamiento previsto para junio de 2027.","Leer el anuncio"]]
+};
+const covers=["pasteurs","canada","assurance"];
+const targets=["collabo-pasteurs","blog/canada-2027","blog/assurance-pastorale"];
 export function PastorBanner({locale}:{locale:Locale}){
- const t=labels[locale];
- return <section className="bg-[#f3f8fd] px-4 pb-14"><div className="mx-auto grid max-w-6xl overflow-hidden rounded-3xl bg-[#082e5b] text-white shadow-xl md:grid-cols-[1.1fr_1fr]">
- <div className="p-6 sm:p-10"><p className="font-bold uppercase tracking-widest text-amber-300">{t[8]} · Haïti</p>
- <h2 className="my-5 text-3xl font-bold leading-tight sm:text-4xl">{t[9]}</h2><p className="leading-7 text-blue-100">{t[10]}</p>
- <ul className="my-5 flex flex-wrap gap-2">{t.slice(14,17).map(x=><li key={x} className="rounded-full border border-white/30 px-3 py-2 text-xs">{x}</li>)}</ul>
- <a className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-5 py-3 font-bold text-slate-950" href={"/"+locale+"/collabo-pasteurs"}>{t[11]} <ArrowRight size={18}/></a></div>
- <div className="relative min-h-72"><Image src="/eden/pasteurs.webp" alt="" fill sizes="(min-width:768px) 540px,100vw" className="object-cover object-[65%_55%]"/></div>
+ const t=labels[locale],slides=campaigns[locale],count=slides.length;
+ const root=useRef<HTMLElement>(null),touch=useRef<number|null>(null);
+ const [state,set]=useState({index:0,last:-1,back:false});
+ const [playing,play]=useState(true),[visible,show]=useState(false),[hover,hold]=useState(false);
+ useEffect(()=>{
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sync=()=>{if(motion.matches)play(false)};
+  sync();motion.addEventListener("change",sync);
+  const observer=new IntersectionObserver(([entry])=>show(entry.isIntersecting),{threshold:0.2});
+  if(root.current)observer.observe(root.current);
+  return ()=>{observer.disconnect();motion.removeEventListener("change",sync)};
+ },[]);
+ useEffect(()=>{
+  if(!playing||!visible||hover)return;
+  const timer=setInterval(()=>{
+   if(!document.hidden)set(s=>({last:s.index,index:(s.index+1)%count,back:false}));
+  },5000);
+  return ()=>clearInterval(timer);
+ },[playing,visible,hover,count]);
+ function move(delta:number){
+  play(false);
+  set(s=>({last:s.index,index:(s.index+delta+count)%count,back:delta<0}));
+ }
+ return <section id="collabo" ref={root} aria-label={t[8]} className={styles.pastors}
+ onMouseEnter={()=>hold(true)} onMouseLeave={()=>hold(false)}
+ onFocus={e=>{if(e.target.matches(":focus-visible")||e.target.tagName==="A")play(false)}}
+ onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}}}
+ onTouchStart={e=>{touch.current=e.touches[0].clientX}}
+ onTouchEnd={e=>{if(touch.current!==null){const dx=e.changedTouches[0].clientX-touch.current;if(Math.abs(dx)>60)move(dx<0?1:-1)}touch.current=null}}>
+ <div className={styles.stage} data-back={state.back} aria-live={playing?"off":"polite"}>
+ {slides.map(([headline,body,cta],i)=><div key={i} inert={i!==state.index} className={styles.scene}
+ data-state={state.index===i?(state.last===-1?"initial":"in"):state.last===i?"out":"hidden"}>
+ <div className={styles.art}><Image src={"/eden/"+covers[i]+".webp"} alt="" unoptimized fill className="object-cover"/></div>
+ <div className={styles.story}>
+ <p className="text-sm font-extrabold uppercase tracking-[.16em] text-amber-300">{t[8]} · {["Haïti","Haiti","Haití"][locale==="fr"?0:locale==="en"?1:2]}</p>
+ <h2>{headline}</h2>
+ <p className="max-w-lg leading-relaxed text-blue-50 sm:text-lg">{body}</p>
+ <a className="mt-6 inline-flex items-center gap-3 rounded-full bg-amber-300 px-5 py-3 font-bold text-blue-950 hover:bg-amber-200" href={"/"+locale+"/"+targets[i]}>{cta||t[11]} <ArrowRight size={18}/></a>
+ </div></div>)}
+ </div>
+ <div className={styles.controls}>
+ <button type="button" aria-label={t[12]} onClick={()=>move(-1)}><ChevronLeft/></button>
+ <button type="button" aria-label={playing?t[1]:t[0]} onClick={()=>{hold(false);play(!playing)}}>{playing?<Pause size={18}/>:<Play size={18}/>}</button>
+ <button type="button" aria-label={t[13]} onClick={()=>move(1)}><ChevronRight/></button>
+ <span className="ml-3 text-sm font-bold tabular-nums">0{state.index+1} / 0{count}</span>
+ {slides.map(([title],i)=><span aria-hidden key={title} className={"h-1 rounded-full "+(i===state.index?"w-8 bg-amber-300":"w-3 bg-white/40")}/>)}
  </div></section>
 }
