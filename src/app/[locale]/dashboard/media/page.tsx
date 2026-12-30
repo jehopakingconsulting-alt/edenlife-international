@@ -19,6 +19,7 @@ export default async function MediaPage({params}:{params:Promise<{locale:string}
  const result=preview?await ctx.supabase.rpc("dc08j"):null;
  return <section className="mx-auto max-w-5xl px-4 py-10">
  <Link className="font-bold text-blue-900 underline" href={portalPath(locale,ctx.role)}>← {{fr:"Tableau de bord",es:"Panel",en:"Dashboard"}[locale]}</Link>
+ {ctx.role==="administrator"||ctx.role==="executive_management"?<Link className="ml-4 font-bold underline" href={`/${locale}/dashboard/redaction`}>{{fr:"Rédaction",en:"Editorial desk",es:"Redacción"}[locale]} →</Link>:null}
  <MediaCenter key={ctx.userId} locale={locale} role={ctx.role} initial={result&&!result.error?result.data:null}/>
  </section>
 }

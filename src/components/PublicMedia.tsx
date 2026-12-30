@@ -5,11 +5,7 @@ import { useLocale } from "next-intl";
 import { useRef, useState } from "react";
 import { ArrowUpRight, Play, X, Expand } from "lucide-react";
 
-const videos = [
-  ["YT-cZWstS9w","La voix d’EDENLIFE International en Haïti et partout dans le monde","1:38"],
-  ["r-yJWGkHPKE","EDENLIFE révèle ses Ambassadeurs","1:32"],
-  ["nlERs2f-OrM","Unis pour l’avenir d’Haïti avec EDENLIFE International","0:41"],
-] as const;
+import { clips as videos, copy, keys, names } from "@/lib/portal/dc08r";
 
 const labels = {
   fr: ["Vidéos à la demande","Charger le lecteur YouTube","Voir sur YouTube","Galerie photos","Photos d’illustration","Toutes les photos","Autres rubriques médias","Actualités","Événements","Archives","Fermer","Vidéos","Formation","Conférence","Travail en équipe"],
@@ -19,7 +15,7 @@ const labels = {
 function useMediaLabels(){
   const lang = useLocale();
   const locale = lang==="es"||lang==="en" ? lang : "fr";
-  return {locale,t:labels[locale]};
+  return {locale,t:labels[locale]} as const;
 }
 
 export function MediaLinks(){
@@ -75,6 +71,7 @@ export default function PublicMedia(){
         <form method="dialog"><button aria-label={t[10]} className="float-right p-3"><X/></button></form>
         {photo!==null && <Image src={url(photo,1200)} alt={t[(photo??0)+12]} width={1200} height={800} className="max-h-[75vh] object-contain"/>}
       </dialog>
+      <div className="mt-8 rounded-2xl bg-[#082e5b] p-6 text-white"><a href={`/${locale}/media`} className="text-xl font-bold">{copy[locale][34]} →</a><div className="mt-4 flex flex-wrap gap-3">{keys.map((k,i)=><a key={k} className="rounded-xl border border-sky-300 px-4 py-3 hover:bg-blue-700" href={`/${locale}/media?section=${k}`}>{names(copy[locale])[i]}</a>)}</div></div>
       <MediaLinks/>
     </div>
   </section>;
