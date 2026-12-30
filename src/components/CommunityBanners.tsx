@@ -103,7 +103,6 @@ export function PastorBanner({locale}:{locale:Locale}){
  <button type="button" aria-label={t[12]} onClick={()=>move(-1)}><ChevronLeft/></button>
  <button type="button" aria-label={playing?t[1]:t[0]} onClick={()=>{hold(false);play(!playing)}}>{playing?<Pause size={18}/>:<Play size={18}/>}</button>
  <button type="button" aria-label={t[13]} onClick={()=>move(1)}><ChevronRight/></button>
- <span className="ml-3 text-sm font-bold tabular-nums">0{state.index+1} / 0{count}</span>
  {slides.map(([title],i)=><span aria-hidden key={title} className={"h-1 rounded-full "+(i===state.index?"w-8 bg-amber-300":"w-3 bg-white/40")}/>)}
  </div></section>
 }

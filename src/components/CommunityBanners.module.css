@@ -16,9 +16,9 @@
 .scene[data-state=out]{animation:leave .42s cubic-bezier(.22,.75,.28,1) both}
 @keyframes enter{from{transform:translateX(var(--shift))}to{transform:none}}
 @keyframes leave{to{transform:translateX(calc(-1 * var(--shift)));visibility:hidden}}
-.art{position:absolute;inset:0 0 0 45%;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.art{position:absolute;inset:0 0 0 auto;width:min(60%,1040px);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.23) 15%,#000 32%)}
 .art img{object-position:55% 42%}
-.scene:first-child img{object-position:70% 55%}
+.scene:first-child img{object-position:78% 37%}
 .story{position:relative;margin:3.75rem 51% 7.5rem var(--edge)}
 .story h2{font-size:clamp(2.2rem,3.5vw,3.65rem);line-height:1.06;font-weight:800;letter-spacing:-.035em;text-wrap:balance;margin:1rem 0 1.25rem}
 .controls{position:absolute;bottom:2.25rem;left:var(--edge);display:flex;align-items:center;gap:.5rem}
@@ -26,7 +26,7 @@
 .controls button:hover{background:#ffffff30}
 .pastors :focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:760px){
- .art{inset:0 0 auto;height:clamp(200px,56vw,340px);mask-image:linear-gradient(#000 68%,transparent)}
+ .art{inset:0 0 auto;width:100%;height:clamp(200px,56vw,340px);mask-image:linear-gradient(#000 76%,transparent)}
  .story{margin:calc(clamp(200px,56vw,340px) - .25rem) var(--edge) 6.5rem;align-self:start}
  .story h2{font-size:clamp(1.9rem,7vw,2.6rem)}
  .controls{bottom:1.6rem;gap:.35rem}
