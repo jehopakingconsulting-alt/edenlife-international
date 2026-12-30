@@ -1,10 +1,13 @@
 const fs=require('node:fs'),ts=require('typescript'),assert=require('node:assert/strict'),React=require('react'),html=require('react-dom/server').renderToStaticMarkup;
 const id='12345678-1234-4321-8765-123456789abc';
 const row={badge:id,serial:'ELI-123456789ABC',full_name:'Personne fictive',area:'national',position_code:'DN',title_fr:'Direction nationale',country:'Haïti',territory:'',starts:'2026-01-01',ends:'2090-01-01',own:true,can_open:true,can_renew:false,renewals:0};
+const ticket='abcd1234-1234-4321-8765-123456789abc';let valid=true;
 const photo='UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
 let sub='actor',aal='aal2',state='allowed',calls=[],records=[row],fail=false,n=0;
 const db={auth:{getClaims:async()=>({data:{claims:{aal,sub}}})},rpc:async(name,args)=>{
  calls.push([name,args]);if(fail)return {error:true};
+ if(name==='dc09a_file')return {data:{ticket:valid?ticket:null,issues:1,dg:true,decisions:[1,2,1],reports:[{period:'2026-11-01',due:'2026-12-05',sent:null,late:true,state:'missing'}]}};
+ if(name==='dc09a_verify')return {data:valid&&args.p_ticket===ticket?{name:row.full_name,serial:row.serial,title:row.title_fr,ends:row.ends}:null};
  return {data:name==='dc08n_directory'?records:name==='dc08n_file'?args.p_data?'ok':photo:true}
 }};
 const mocks={'@/lib/portal/server':{getPortalContext:async()=>({state,userId:'actor',supabase:db})},'next/cache':{revalidatePath:()=>{}},
@@ -16,10 +19,11 @@ function load(file){
  new Function('exports','require',ts.transpileModule(fs.readFileSync('src/'+file,'utf8'),{compilerOptions:{esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(out,k=>mocks[k]||require(k));
  return out;
 }
-for(const mod of ['access','dc08d-model','dc08h','dc08m','dc08n'])mocks['@/lib/portal/'+mod]=mocks['./'+mod]=load('lib/portal/'+mod+'.ts');
+for(const mod of ['access','dc08d-model','dc08h','dc08m','dc08n','dc09a'])mocks['@/lib/portal/'+mod]=mocks['./'+mod]=load('lib/portal/'+mod+'.ts');
 const base='app/[locale]/dashboard/personnel/';
 const {attachment,renew}=mocks['./actions']=load(base+'actions.ts');
 mocks['./Controls']=load(base+'Controls.tsx');
+mocks['./People']=load(base+'People.tsx');
 const page=load(base+'page.tsx').default;
 const {status,tree,cardURL,deadline}=mocks['./dc08n'];
 const view=async(locale='fr',searchParams={})=>html(await page({params:{locale},searchParams}));
@@ -53,7 +57,11 @@ const codes=[];
  for(const locale of ['fr','en','es']){
   const list=await view(locale),card=await view(locale,{badge:id});
   check(locale+' directory',list.includes(row.serial)&&!list.includes(photo));
-  const url=cardURL(locale,id);
+  const url=cardURL(locale,ticket);
+  check(locale+' isolated ticket',!url.includes(id)&&url.includes('?verify='));
+  const verify=await view(locale,{verify:ticket});
+  check(locale+' minimal view',verify.includes(row.serial)&&!verify.includes(photo)&&!verify.includes('type="file"'));
+  check(locale+' performance',card.includes('2026-11')&&card.includes('template=NOM'));
   check(locale+' QR reference',card.includes(url)&&!url.includes(row.serial)&&!url.includes('actor'));
   check(locale+' photo',card.includes(photo));
   check(locale+' print excluded',card.includes('print:hidden')&&card.includes('type="file"'));
@@ -61,6 +69,12 @@ const codes=[];
   for(const m of card.matchAll(/M(\d+) (\d+)h1v1h-1z/g))for(let y=0;y<6;y++)bytes.fill(0,(6*Number(m[2])+y)*w+6*Number(m[1]),(6*Number(m[2])+y)*w+6*Number(m[1])+6);
   codes.push({url,w,bytes:bytes.toString('base64')})
  }
+ valid=false;
+ check('revoked verification',!(await view('fr',{verify:ticket})).includes(row.serial));
+ const revoked=await view('fr',{badge:id});
+ check('record remains without QR',revoked.includes(row.serial)&&!revoked.includes('?verify='));
+ const {roles,duty}=mocks['./dc09a'];
+ check('40 functions',roles.length===40&&roles.every(r=>['fr','en','es'].every(l=>duty(r.code,l).length>12)));
  records=[{...row,can_open:false,own:false}];const restricted=await view('fr',{badge:id});
  check('limited access',!restricted.includes(photo)&&!restricted.includes('type="file"'));
  records=[];check('inactive card',!(await view('fr',{badge:id})).includes(row.serial));

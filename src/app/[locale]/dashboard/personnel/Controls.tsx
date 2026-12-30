@@ -1,7 +1,7 @@
 "use client";
 import {useActionState,useState} from "react";
 import Image from "next/image";
-import {attachment,renew} from "./actions";
+import {attachment,renew,changeCard} from "./actions";
 import type {Locale} from "@/lib/portal/access";
 const words={
 fr:["Photo du titulaire","Justificatif","Afficher","Masquer","Enregistrer","Image absente ou inaccessible.","Opération refusée. Vérifiez le fichier, la disponibilité et vos droits.","Enregistré","Renouveler le mandat","Nouvelle échéance UTC, prolongation maximale d’un an","Je confirme cette prolongation.","Imprimer la carte","Photo modifiable. Les 10 emplacements de justificatifs sont à usage unique. JPEG, PNG ou WebP, 10 Mo maximum avant compression.","Actualiser la carte"],
@@ -53,4 +53,19 @@ export function Evidence({locale,badge,own}:{locale:Locale;badge:string;own:bool
  <button disabled={busy} className={button}>{t[4]}</button></form>}
  <p role="status">{busy?"…":msg}</p>{msg===t[7]&&slot===0&&<button className="underline" onClick={()=>location.reload()}>{t[13]}</button>}
  {image&&<Image width={1280} height={1280} unoptimized src={image} alt={slot?t[1]:t[0]} className="h-auto max-h-[75vh] w-full object-contain"/>}</section>
+}
+
+export function CardControl({locale,badge,ticket}:{locale:Locale;badge:string;ticket:string|null}){
+ const [status,action,pending]=useActionState(changeCard.bind(null,locale),"");
+ const t={
+ fr:["Émettre une carte","Révoquer la carte","Motif de révocation","Je confirme cette opération. Elle ne modifie pas le mandat.","Action refusée. Actualisez la fiche."],
+ en:["Issue a card","Revoke card","Reason for revocation","I confirm this action. The appointment will not change.","Action denied. Refresh the record."],
+ es:["Emitir tarjeta","Revocar tarjeta","Motivo de revocación","Confirmo la operación. El mandato no cambiará.","Acción denegada. Actualice la ficha."]}[locale];
+ return <details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">{ticket?t[1]:t[0]}</summary>
+ <form action={action} className="mt-3 grid gap-3">
+ <input type="hidden" name="badge" value={badge}/><input type="hidden" name="op" value={ticket?"revoke":"issue"}/>
+ {ticket&&<><input type="hidden" name="ticket" value={ticket}/><label>{t[2]}<input name="reason" className="mt-1 block w-full rounded-lg border p-2" required minLength={5} maxLength={300}/></label></>}
+ <label><input type="checkbox" name="confirm" value="yes" required/> {t[3]}</label>
+ <button disabled={pending} className={button}>{ticket?t[1]:t[0]}</button>
+ {status==="error"&&<p role="alert">{t[4]}</p>}</form></details>
 }

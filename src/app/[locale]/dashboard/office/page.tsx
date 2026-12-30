@@ -1,3 +1,4 @@
+import {nomination} from "@/lib/portal/dc09a";
 import CountryPicker from "@/components/CountryPicker";
 import Link from "next/link";
 import {redirect,notFound} from "next/navigation";
@@ -32,6 +33,7 @@ export default async function Office({params,searchParams}:{params:Promise<{loca
  badge?ctx.supabase.rpc("dc08n_directory",{p_badge:badge}):null]);
  const rows=(response.data?.items??[]) as DocumentRow[],counts=response.data?.counts??{};
  const d=doc?rows.find(x=>x.id===doc):undefined,person=entry?.data?.[0];
+ const preset=person&&q.template==="NOM"?nomination(person,locale):null;
  const total=states.slice(1).reduce((a,k)=>a+Number(counts[k]??0),0);
  const formAction=write.bind(null,locale),version=d&&<><input type="hidden" name="doc" value={d.id}/><input type="hidden" name="version" value={d.version}/></>;
  const next=(p:number)=>root+"?state="+state+"&page="+p;
@@ -50,9 +52,9 @@ export default async function Office({params,searchParams}:{params:Promise<{loca
  {d.reason&&<p className={panel}>{d.reason}</p>}</>}
  {(person||d?.rights.includes("edit"))&&<form action={formAction} className={panel+" grid grid-cols-1 gap-3"}>
  {person?<><input type="hidden" name="badge" value={person.badge}/><h2 className="text-xl font-bold">{t.new} · {person.full_name}</h2>
- <p>{person.title_fr} · {person.serial}</p><label>{t.type}<select name="kind" className={field}>{kinds.map((k,i)=><option key={k} value={k}>{t.names[i]}</option>)}</select></label></>:version}
- <p>{t.hint}</p><label>{t.subject}<input name="subject" required minLength={3} maxLength={160} defaultValue={d?.subject} className={field}/></label>
- <label>{t.body}<textarea name="body" required minLength={10} maxLength={6000} rows={8} defaultValue={d?.body} className={field}/></label>
+ <p>{person.title_fr} · {person.serial}</p><label>{t.type}<select name="kind" className={field}>{kinds.map((k,i)=><option key={k} disabled={!!preset&&k!=="NOM"} value={k}>{t.names[i]}</option>)}</select></label></>:version}
+ <p>{t.hint}</p><label>{t.subject}<input name="subject" required minLength={3} maxLength={160} defaultValue={d?.subject??preset?.subject} className={field}/></label>
+ <label>{t.body}<textarea name="body" required minLength={10} maxLength={6000} rows={8} defaultValue={d?.body??preset?.body} className={field}/></label>
  <p className="text-sm">{t.event}</p><label>{t.date}<input type="datetime-local" name="event" defaultValue={d?.event_at?new Date(d.event_at).toISOString().slice(0,16):""} className={field}/></label>
  <label>{{fr:"Pays du lieu indiqué",en:"Country of venue",es:"País del lugar indicado"}[locale]}<CountryPicker locale={locale} code initial={d?.place?.match(/ \[([A-Z]{2})\]$/)?.[1]}/></label>
  <label>{t.place}<input maxLength={150} name="place" defaultValue={d?.place?.replace(/ \[[A-Z]{2}\]$/,"")} className={field}/></label>

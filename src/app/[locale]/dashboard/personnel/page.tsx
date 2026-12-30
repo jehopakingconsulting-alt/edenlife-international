@@ -1,3 +1,5 @@
+import {Catalog,Profile} from "./People";
+import {title,type FileView} from "@/lib/portal/dc09a";
 import Link from "next/link";
 import Image from "next/image";
 import {redirect,notFound} from "next/navigation";
@@ -34,14 +36,27 @@ export default async function Personnel({params,searchParams}:{params:Promise<{l
  const claims=await ctx.supabase.auth.getClaims();
  if(claims.error||claims.data?.claims.sub!==ctx.userId)return <p role="alert">{t[6]}</p>;
  if(claims.data.claims.aal!=="aal2")return <MfaPanel locale={locale}/>;
+ const now=new Date().getTime();
  const badge=q.badge,root="/"+locale+"/dashboard/personnel";
+ if(q.verify!==undefined){
+  const response=uuid(q.verify)&&badge===undefined?await ctx.supabase.rpc("dc09a_verify",{p_ticket:q.verify}):null;
+  const v=response?.error?null:response?.data;
+  const ok=v?.serial&&v.name&&status(v.ends,now)!=="expired";
+  return <main className="mx-auto max-w-lg px-4 py-14"><article className="space-y-4 rounded-3xl border bg-white p-6 shadow-sm">
+  <p className="font-bold text-blue-900">EDENLIFE PEOPLE</p>
+  {ok?<><h1 className="text-2xl font-bold text-emerald-800">{{fr:"Carte valide",en:"Valid card",es:"Tarjeta válida"}[locale]}</h1>
+  <p>{v.name} · {v.serial}</p><p>{v.title}</p><p>{v.area}</p><p>{v.ends?t[9]+" · "+new Date(v.ends).toLocaleDateString(locale,{timeZone:"UTC"}):t[10]}</p></>:<p role="alert">{t[6]}</p>}
+  <Link className="block underline" href={root}>{t[0]}</Link></article></main>
+ }
  if(badge!==undefined&&!uuid(badge))return <p role="alert">{t[6]}</p>;
  const query=!badge&&typeof q.q==="string"?q.q.trim().slice(0,80):"",page=badge?1:pages(q.page);
  const result=await ctx.supabase.rpc("dc08n_directory",{p_badge:badge??null,p_page:page,p_search:query});
- const now=new Date().getTime();
  const rows=(result.data??[]) as Staff[];
  const visible=rows.slice(0,50).filter(x=>status(x.ends,now)!=="expired");
  const card=badge?visible.find(r=>r.badge===badge):undefined;
+ const info=card?.can_open?await ctx.supabase.rpc("dc09a_file",{p_badge:card.badge}):null;
+ const file=info&&!info.error&&Array.isArray(info.data?.reports)?info.data as FileView:null;
+ const dg=!badge&&ctx.role==="executive_management"?(await ctx.supabase.rpc("dc08e_context")).data?.dg===true:false;
  const photo=card?.can_open?await attachment(card.badge,0,null):null;
  const area=(s:string)=>t[18+["international","national","independent","commission","level1","level2","level3"].indexOf(s)];
  const link=(num:number)=>root+"?"+new URLSearchParams({page:String(num),q:query});
@@ -49,7 +64,7 @@ export default async function Personnel({params,searchParams}:{params:Promise<{l
  return <main className="min-h-screen bg-slate-50 px-3 py-8 text-slate-900 [overflow-wrap:anywhere] print:bg-white">
  <div className="mx-auto max-w-4xl space-y-5">
  <header className="rounded-3xl bg-[#07366d] p-6 text-white print:hidden">
- <p className="text-sm font-bold tracking-wide text-amber-200">EDENLIFE INTERNATIONAL</p><h1 className="my-2 text-3xl font-bold">{t[0]}</h1>
+ <p className="text-sm font-bold tracking-wide text-amber-200">{title(locale)}</p><h1 className="my-2 text-3xl font-bold">{t[0]}</h1>
  <nav className="flex flex-wrap gap-4 underline"><Link href={"/"+locale+"/dashboard/governance"}>← {t[1]}</Link><Link href={root}>{t[15]}</Link></nav></header>
  {result.error?<p role="alert">{t[26]}</p>:badge?card?<div key={card.badge} className="space-y-4">
  <article className="grid break-inside-avoid items-center justify-items-center gap-5 rounded-3xl border border-blue-200 border-t-8 border-t-[#07366d] bg-white p-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:p-8">
@@ -60,14 +75,16 @@ export default async function Personnel({params,searchParams}:{params:Promise<{l
  <p className="mt-4 font-bold text-emerald-800">{t[7]}</p><p>{t[8]} {date(card.starts)}</p>
  <p>{card.ends?t[9]+" · "+date(card.ends):t[10]}</p>
  {status(card.ends,now)==="soon"&&<strong className="text-amber-900">{t[11]}</strong>}</div>
- <BadgeQR url={cardURL(locale,card.badge)} label={t[13]}/></article>
+ {file?.ticket?<BadgeQR url={cardURL(locale,file.ticket)} label={t[13]}/>:<p className="rounded-xl bg-slate-100 p-3 text-sm">{{fr:"Fiche interne · aucune carte vérifiable affichée",en:"Internal record · no verifiable card displayed",es:"Ficha interna · sin tarjeta verificable visible"}[locale]}</p>}</article>
  <div className="space-y-4 print:hidden"><p>{t[12]} · {card.renewals}</p>
- <Print locale={locale}/>
+ {file?.ticket&&<Print locale={locale}/>}
+ {file?<Profile locale={locale} card={card} file={file}/>:card.can_open&&<p role="alert">{t[26]}</p>}
  {card.can_open&&!card.own&&ctx.role==="executive_management"&&<Link className="block rounded-xl border bg-white p-4 font-semibold text-blue-900" href={"/"+locale+"/dashboard/decisions?badge="+card.badge}>{locale==="fr"?"Attribuer une décision":locale==="en"?"Assign a decision":"Asignar una decisión"} →</Link>}
  {(card.can_open||card.area.startsWith("level"))&&<Link className="block rounded-xl border bg-white p-4 font-semibold text-blue-900" href={"/"+locale+"/dashboard/office?badge="+card.badge}>{locale==="fr"?"Préparer un document":locale==="en"?"Prepare a document":"Preparar un documento"} →</Link>}
  {card.can_renew&&card.ends&&<Renewal locale={locale} badge={card.badge} current={card.ends}/>}
  {card.can_open&&<Evidence locale={locale} badge={card.badge} own={card.own}/>}</div></div>:<p role="alert">{t[6]}</p>:
  <>
+ {dg&&<Catalog locale={locale} names={t.slice(18,25)}/>}
  <form className="flex flex-wrap items-end gap-3"><label className="min-w-0 flex-1 basis-60">{t[3]}<input className="block min-h-11 w-full rounded-xl border bg-white px-3" name="q" maxLength={80} defaultValue={query}/></label><button className="min-h-11 rounded-xl bg-[#07366d] px-5 text-white">{t[4]}</button></form>
  <h2 className="text-xl font-bold">{t[25]}</h2><p>{visible.length?t[2]:t[5]}</p>
  {Array.from(tree(visible),([country,units])=><details open key={country} className="rounded-2xl border bg-white p-4">

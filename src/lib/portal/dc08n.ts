@@ -12,7 +12,7 @@ export function deadline(current:string,date:string){
 }
 export function cardURL(locale:string,badge:string){
  if(!uuid(badge)||!["fr","en","es"].includes(locale))throw Error("Invalid badge");
- return "https://edenlife-global-v2-preview-git-v2-global-platfo-d1a2c9-je-ho-pa.vercel.app/"+locale+"/dashboard/personnel?badge="+badge;
+ return "https://edenlife-global-v2-preview-git-v2-global-platfo-d1a2c9-je-ho-pa.vercel.app/"+locale+"/dashboard/personnel?verify="+badge;
 }
 export function tree(rows:Staff[]){
  const map=new Map<string,Map<string,Staff[]>>();

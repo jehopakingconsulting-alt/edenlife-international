@@ -16,7 +16,8 @@ function load(file){
  new Function('exports','require',ts.transpileModule(fs.readFileSync('src/'+file,'utf8'),{compilerOptions:{esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(out,k=>mocks[k]||require(k));
  return out;
 }
-for(const mod of ['access','dc08d-model','dc08h','dc08m','dc08o'])mocks['@/lib/portal/'+mod]=mocks['./'+mod]=load('lib/portal/'+mod+'.ts');
+for(const mod of ['access','dc08d-model','dc08h','dc08m','dc08o','dc09a','countries'])mocks['@/lib/portal/'+mod]=mocks['./'+mod]=load('lib/portal/'+mod+'.ts');
+mocks['@/components/CountryPicker']=()=>null;
 const base='app/[locale]/dashboard/office/';
 const {write}=mocks['./actions']=load(base+'actions.ts');
 mocks['./Print']=load(base+'Print.tsx');
@@ -49,6 +50,8 @@ const codes=[];
     const paper=html(React.createElement(Paper,{d:{...sample,kind,lang,body:'Test <b>texte</b>'}}));
     check(lang+' '+kind,paper.includes(labels[lang].names[kinds.indexOf(kind)])&&paper.includes('&lt;b&gt;')&&paper.includes(labels[lang].preview))
   }
+  const preset=await view(lang,{badge:id,template:'NOM'});
+  check(lang+' appointment template',preset.includes(row.full_name)&&preset.includes(row.title_fr)&&preset.includes(mocks['./dc09a'].duty('DN',lang).slice(0,16)));
   const list=await view(lang),create=await view(lang,{badge:id});
   check(lang+' queue',list.includes(labels[lang].states[4])&&!list.includes(sample.body));
   check(lang+' new',create.includes('name="kind"')&&create.includes(row.serial));

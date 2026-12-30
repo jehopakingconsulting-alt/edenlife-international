@@ -33,3 +33,16 @@ export async function renew(locale:string,_previous:string,form:FormData){
  for(const page of ["personnel","governance"])revalidatePath("/"+localeOf(locale)+"/dashboard/"+page);
  return "ok";
 }
+
+export async function changeCard(locale:string,_previous:string,form:FormData){
+ const badge=form.get("badge"),ticket=form.get("ticket"),reason=String(form.get("reason")??"").trim();
+ const op=form.get("op");
+ if(form.get("confirm")!=="yes"||!uuid(badge)||!(op==="issue"||op==="revoke"))return "error";
+ if(op==="revoke"&&(!uuid(ticket)||reason.length<5||reason.length>300))return "error";
+ const db=await client(badge);
+ if(!db)return "error";
+ const r=await db.rpc("dc09a_card",{p_badge:badge,p_action:op,p_current:op==="issue"?null:ticket,p_reason:op==="issue"?null:reason});
+ if(r.error||r.data!==true)return "error";
+ revalidatePath("/"+localeOf(locale)+"/dashboard/personnel");
+ return "ok";
+}
