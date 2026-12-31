@@ -1,5 +1,6 @@
 "use client";
 
+import DonationStories from "@/components/DonationStories";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -287,6 +288,7 @@ export default function DonatePage() {
                 {t("thank_you")}
               </p>
             </div>
+            <DonationStories locale={locale as keyof typeof appeal} />
           </div>
         </div>
       </div>
