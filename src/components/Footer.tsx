@@ -1,5 +1,6 @@
 import {useLocale,useTranslations} from "next-intl";
 import {Directory,ServiceEmail} from "./ServiceEmails";
+import {resources} from "@/lib/resources";
 import Newsletter from "./Newsletter";
 import Image from "next/image";
 import {LanguageSwitcher} from "./LanguageSwitcher";
@@ -15,8 +16,10 @@ const labels={
 };
 export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
+ const r=resources[l];
+ const more=[["Blog","/blog"],["FAQ","/faq"],[r.legal,"/legal"],[r.terms,"/legal#terms"],[r.privacy,"/legal#privacy"],[r.eli,"/legal#eli"]];
  const groups=[
-  [[nav("home"),""],[nav("projects"),"/projects"],[t[2],"/blog"],[t[3],"/media"],[nav("events"),"/events"]],
+  [[nav("home"),""],[nav("projects"),"/projects"],[t[2],"/#news"],[t[3],"/media"],[nav("events"),"/events"]],
   [["ELI STORE","/store"],[t[4],"/register"],[t[5],"/ambassadors"],[{fr:"Espace partenaires",en:"Partner hub",es:"Espacio de socios"}[l],"/partenaires"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
  ];
  const heading="mb-4 text-xs font-extrabold uppercase tracking-[.14em] text-sky-300";
@@ -33,6 +36,7 @@ export function Footer(){
  <ul>{links.map(([label,path])=><li key={path}><a className="inline-block py-2 hover:text-sky-300 hover:underline" href={`/${l}${path}`}>{label}</a></li>)}</ul></nav>)}</div>
  <nav aria-label={institution[l][0]}><h2 className={heading}>{institution[l][0]}</h2>
  {paths.map((path,i)=><a key={path} href={"/"+l+path} className="block py-2 hover:text-sky-300 hover:underline">{institution[l][i+1]}</a>)}
+ {more.map(([label,path])=><a key={path} href={"/"+l+path} className="block py-2 hover:text-sky-300 hover:underline">{label}</a>)}
  </nav></div>
  <Directory locale={l}/>
  <div className="my-8 flex flex-wrap items-center justify-between gap-5 border-y border-white/20 py-7">
