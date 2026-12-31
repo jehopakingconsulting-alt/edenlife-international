@@ -135,7 +135,7 @@ export default function ContactForm({partner=false}:{partner?:boolean}) {
                 <div className="flex gap-3"><Mail className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("email")}</p><a className="mt-1 block break-all text-sm text-slate-600 hover:text-blue-700" href={"mailto:"+inbox}>{inbox}</a></div></div>
               </div>
             </section>
-            {!partner&&<Directory locale={locale} full/>}
+            {!partner&&<Directory locale={locale}/>}
             <section className="rounded-3xl bg-[#082e5b] p-7 text-white">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-sky-200">EDENLIFE</p>
               <h2 className="mt-3 text-2xl font-extrabold">Modernité · Créativité · Productivité</h2>
