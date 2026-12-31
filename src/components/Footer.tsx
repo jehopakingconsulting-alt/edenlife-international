@@ -1,4 +1,5 @@
 import {useLocale,useTranslations} from "next-intl";
+import {Directory,ServiceEmail} from "./ServiceEmails";
 import Newsletter from "./Newsletter";
 import Image from "next/image";
 import {LanguageSwitcher} from "./LanguageSwitcher";
@@ -19,7 +20,7 @@ export function Footer(){
   [["ELI STORE","/store"],[t[4],"/register"],[t[5],"/ambassadors"],[{fr:"Espace partenaires",en:"Partner hub",es:"Espacio de socios"}[l],"/partenaires"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
  ];
  const heading="mb-4 text-xs font-extrabold uppercase tracking-[.14em] text-sky-300";
- return <footer id="footer" className="border-t-4 border-sky-400 bg-[#061f40] text-sm text-slate-200">
+ return <><ServiceEmail locale={l}/><footer id="footer" className="border-t-4 border-sky-400 bg-[#061f40] text-sm text-slate-200">
  <div className="mx-auto max-w-7xl px-5 pb-24 pt-12 md:px-8">
  <Newsletter locale={l}/>
  <div className="grid gap-9 lg:grid-cols-[1.25fr_1.7fr_1.2fr]">
@@ -33,6 +34,7 @@ export function Footer(){
  <nav aria-label={institution[l][0]}><h2 className={heading}>{institution[l][0]}</h2>
  {paths.map((path,i)=><a key={path} href={"/"+l+path} className="block py-2 hover:text-sky-300 hover:underline">{institution[l][i+1]}</a>)}
  </nav></div>
+ <Directory locale={l}/>
  <div className="my-8 flex flex-wrap items-center justify-between gap-5 border-y border-white/20 py-7">
  <div><h2 className={heading}>{f("follow_us")}</h2><SocialLinks/>
  </div>
@@ -44,5 +46,5 @@ export function Footer(){
  <span className="hidden items-center gap-2 font-semibold text-sky-200 min-[420px]:inline-flex"><Globe2 aria-hidden size={17}/>{{fr:"Langue",en:"Language",es:"Idioma"}[l]}</span>
  <div className="rounded-full bg-white [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:font-bold [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-sky-400"><LanguageSwitcher footer/></div>
  </div></div>
- </div></footer>
+ </div></footer></>
 }

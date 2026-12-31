@@ -1,5 +1,6 @@
-const sender={email:"infolettre@edenlifeintl.org",name:"EDENLIFE International"};
-const inbox="contact@edenlifeintl.org";
+import mail from "./mailboxes.json" with {type:"json"};
+const sender={email:mail.infolettre,name:"EDENLIFE International"};
+const inbox=mail.contact;
 
 async function deliver(to:string,subject:string,textContent:string,replyTo=inbox){
  const key=process.env.ELI_BREVO_API_KEY;
@@ -16,10 +17,10 @@ async function deliver(to:string,subject:string,textContent:string,replyTo=inbox
  return "unavailable";
 }
 export function notifyContact(partner:boolean,email:string,content:string){
- return deliver(inbox,partner?"EDENLIFE · Proposition de partenariat":"EDENLIFE · Message du site",content,email);
+ return deliver(partner?mail.partenaires:inbox,partner?"EDENLIFE · Proposition de partenariat":"EDENLIFE · Message du site",content,email);
 }
 export function notifyMembership(department:string){
- return deliver(inbox,"EDENLIFE · Demande d’adhésion","Une demande a été reçue pour la coordination "+department+". Seuls le CD ou le SDRH mandatés peuvent examiner le dossier dans leur espace.");
+ return deliver(mail.adhesion,"EDENLIFE · Demande d’adhésion","Une demande a été reçue pour la coordination "+department+". Seuls le CD ou le SDRH mandatés peuvent examiner le dossier dans leur espace.",mail.adhesion);
 }
 export function notifyDecision(email:string,locale:"fr"|"en"|"es",approved:boolean){
  const copy={
@@ -27,5 +28,5 @@ export function notifyDecision(email:string,locale:"fr"|"en"|"es",approved:boole
  en:["Your membership application","Your department approved your application. Reply to this email for the next steps.","Your application was declined. Reply to this email for more information."],
  es:["Su solicitud de afiliación","Su departamento aprobó la solicitud. Responda a este correo para conocer los pasos siguientes.","Su solicitud no fue aceptada. Responda a este correo para solicitar más información."]
  }[locale];
- return deliver(email,"EDENLIFE · "+copy[0],copy[approved?1:2]);
+ return deliver(email,"EDENLIFE · "+copy[0],copy[approved?1:2],mail.adhesion);
 }

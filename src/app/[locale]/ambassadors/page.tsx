@@ -1,3 +1,4 @@
+import mail from "@/lib/mailboxes.json";
 import ReferralHint from "@/components/ReferralHint";
 import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -51,7 +52,7 @@ export default async function AmbassadorsPage() {
           <h1 className="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">{t.title}</h1><ReferralHint locale={locale}/>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-blue-50">{t.body}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href={`mailto:contact@edenlifeintl.org?subject=${encodeURIComponent(t.subject)}`} className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</a>
+            <a href={`mailto:${mail.adhesion}?subject=${encodeURIComponent(t.subject)}`} className="rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#07366d]">{t.join}</a>
             <Link href="/login" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-bold text-white">{t.partner}</Link>
           </div>
           <p className="mt-4 max-w-3xl text-sm leading-6 text-blue-100">{t.application}</p>

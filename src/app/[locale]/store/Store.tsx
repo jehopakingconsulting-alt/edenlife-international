@@ -1,4 +1,6 @@
 "use client";
+import mail from "@/lib/mailboxes.json";
+
 import {useState,useRef,useEffect} from "react";
 import {ShoppingBag,Plus,Minus,Trash2,CheckCircle2} from "lucide-react";
 import StoreArt from "@/components/StoreArt";
@@ -6,9 +8,9 @@ import {useAuth} from "@/components/AuthProvider";
 import {codes,commitment,names,validBasket,type Basket,type Code} from "@/lib/store";
 import type {Locale} from "@/lib/portal/access";
 const words={
- fr:["La boutique solidaire","Collection à l’étude","Ces visuels sont des exemples. Demandez les prix, les disponibilités et les frais de livraison avant de vous décider.","Ajouter","Ma sélection","Votre sélection est vide.","Retirer","Nom complet","Courriel","J’accepte qu’EDENLIFE utilise ces renseignements pour répondre à ma demande.","Demander les prix","Sans engagement. Aucune commande ni aucun paiement à cette étape.","Demande enregistrée. Notre équipe pourra vous répondre par courriel.","Envoi impossible. Votre sélection est conservée. Réessayez ou écrivez à contact@edenlifeintl.org.","Les bénéfices nets correspondent à ce qui reste après déduction des coûts de la boutique.","Accueil","Mon espace","Quantité","Articles proposés","Réduire","Augmenter"],
- en:["Shop for community impact","Proposed collection","These illustrations are examples. Ask about prices, availability and shipping before deciding.","Add","My selection","Your selection is empty.","Remove","Full name","Email","I agree that EDENLIFE may use these details to respond to my request.","Request pricing","No commitment. This does not place an order or take payment.","Request received. Our team can respond by email.","Unable to send. Your selection was kept. Try again or email contact@edenlifeintl.org.","Net profits are what remains after store costs are deducted.","Home","My space","Quantity","Featured items","Decrease","Increase"],
- es:["La tienda solidaria","Colección propuesta","Las imágenes son ilustrativas. Consulte precios, disponibilidad y gastos de envío antes de decidir.","Añadir","Mi selección","Su selección está vacía.","Quitar","Nombre completo","Correo electrónico","Acepto que EDENLIFE utilice estos datos para responder a mi solicitud.","Solicitar precios","Sin compromiso. No se realiza ningún pedido ni pago en esta etapa.","Solicitud registrada. Nuestro equipo podrá responderle por correo.","No se pudo enviar. Conservamos su selección. Inténtelo de nuevo o escriba a contact@edenlifeintl.org.","Los beneficios netos son lo que queda al descontar los gastos de la tienda.","Inicio","Mi espacio","Cantidad","Artículos propuestos","Reducir","Aumentar"]
+ fr:["La boutique solidaire","Collection à l’étude","Ces visuels sont des exemples. Demandez les prix, les disponibilités et les frais de livraison avant de vous décider.","Ajouter","Ma sélection","Votre sélection est vide.","Retirer","Nom complet","Courriel","J’accepte qu’EDENLIFE utilise ces renseignements pour répondre à ma demande.","Demander les prix","Sans engagement. Aucune commande ni aucun paiement à cette étape.","Demande enregistrée. Notre équipe pourra vous répondre par courriel.","Envoi impossible. Votre sélection est conservée. Réessayez ou écrivez à","Les bénéfices nets correspondent à ce qui reste après déduction des coûts de la boutique.","Accueil","Mon espace","Quantité","Articles proposés","Réduire","Augmenter"],
+ en:["Shop for community impact","Proposed collection","These illustrations are examples. Ask about prices, availability and shipping before deciding.","Add","My selection","Your selection is empty.","Remove","Full name","Email","I agree that EDENLIFE may use these details to respond to my request.","Request pricing","No commitment. This does not place an order or take payment.","Request received. Our team can respond by email.","Unable to send. Your selection was kept. Try again or email","Net profits are what remains after store costs are deducted.","Home","My space","Quantity","Featured items","Decrease","Increase"],
+ es:["La tienda solidaria","Colección propuesta","Las imágenes son ilustrativas. Consulte precios, disponibilidad y gastos de envío antes de decidir.","Añadir","Mi selección","Su selección está vacía.","Quitar","Nombre completo","Correo electrónico","Acepto que EDENLIFE utilice estos datos para responder a mi solicitud.","Solicitar precios","Sin compromiso. No se realiza ningún pedido ni pago en esta etapa.","Solicitud registrada. Nuestro equipo podrá responderle por correo.","No se pudo enviar. Conservamos su selección. Inténtelo de nuevo o escriba a","Los beneficios netos son lo que queda al descontar los gastos de la tienda.","Inicio","Mi espacio","Cantidad","Artículos propuestos","Reducir","Aumentar"]
 };
 const key="eli-store-v1";
 export default function Store({locale:l}:{locale:Locale}){
@@ -77,7 +79,7 @@ export default function Store({locale:l}:{locale:Locale}){
  <input hidden name="website" autoComplete="off"/>
  <label className="flex gap-2 font-normal"><input type="checkbox" name="consent" className="mt-1 size-4 shrink-0" required/>{t[9]}</label>
  <p className="font-normal text-slate-600">{t[11]}</p>
- {status==="error"&&<p role="alert" className="break-words text-red-800">{t[13]}</p>}
+ {status==="error"&&<p role="alert" className="break-words text-red-800">{t[13]} <a href={"mailto:"+mail.contact+"?subject=ELI%20STORE"} className="underline">{mail.contact}</a>.</p>}
  <button className="min-h-12 w-full rounded-xl bg-amber-300 px-3 font-bold text-blue-950 hover:bg-amber-200">{busy?"…":t[10]}</button>
  </fieldset></form>}
  </aside></div></div>

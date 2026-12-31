@@ -1,4 +1,6 @@
 "use client";
+import mail from "@/lib/mailboxes.json";
+
 
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
@@ -24,7 +26,7 @@ const BOT_RESPONSES: Record<string, string> = {
   projet:
     "EDENLIFE International mène plus de 25 projets dans l'éducation, la santé, la formation professionnelle et le développement socio-économique. Visitez notre page Projets pour découvrir nos initiatives en cours.",
   contact:
-    "Vous pouvez nous contacter par email à contact@edenlifeintl.org, par téléphone au +1 514-970-6528 ou +1 514-949-7884, ou via notre formulaire de contact en ligne.",
+    "Vous pouvez nous contacter par email à " + mail.contact + ", par téléphone au +1 514-970-6528 ou +1 514-949-7884, ou via notre formulaire de contact en ligne.",
   formation:
     "Consultez EDENLIFE pour connaître les formations actuellement ouvertes, leurs conditions, leur calendrier et leurs éventuels frais de participation.",
   evenement:

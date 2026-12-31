@@ -1,6 +1,9 @@
 "use client";
+import mail from "@/lib/mailboxes.json";
+
 import {useFormReady} from "@/components/useFormReady";
 
+import {Directory} from "./ServiceEmails";
 import CountryPicker from "@/components/CountryPicker";
 import { useState, type FormEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -16,6 +19,7 @@ export default function ContactForm({partner=false}:{partner?:boolean}) {
  const ready=useFormReady();
   const t = useTranslations("contact");
   const locale = useLocale() as "fr"|"en"|"es";
+  const inbox=partner?mail.partenaires:mail.contact;
   const labels=partners[locale];
   const [organization,org]=useState(""),[kind,category]=useState("");
   const [revision,reset]=useState(0);
@@ -114,7 +118,7 @@ export default function ContactForm({partner=false}:{partner?:boolean}) {
               </div>
               {status === "success" && <p role="status" className="flex items-start gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-800"><CheckCircle2 size={19} className="shrink-0"/>{copy.success}</p>}
               {status === "error" && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800"><AlertCircle size={19} className="shrink-0"/>{error || copy.error}</p>}
-              {country&&status!=="success"&&<a className="block font-semibold text-blue-800 underline" href={"mailto:contact@edenlifeintl.org?subject="+encodeURIComponent("["+country+"] "+subject)+"&body="+encodeURIComponent([form.first_name+" "+form.last_name,form.email,form.phone,country,form.message].join("\n"))}>{{fr:"Préparer le courriel dans ma messagerie",en:"Draft an email in my email app",es:"Preparar el mensaje en mi correo"}[locale]}</a>}
+              {country&&status!=="success"&&<a className="block font-semibold text-blue-800 underline" href={"mailto:"+inbox+"?subject="+encodeURIComponent("["+country+"] "+subject)+"&body="+encodeURIComponent([form.first_name+" "+form.last_name,form.email,form.phone,country,form.message].join("\n"))}>{{fr:"Préparer le courriel dans ma messagerie",en:"Draft an email in my email app",es:"Preparar el mensaje en mi correo"}[locale]}</a>}
               <button disabled={submitting} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1267b1] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0a4d8e] disabled:cursor-not-allowed disabled:opacity-60">
                 {submitting ? <Loader2 className="animate-spin" size={18}/> : <Send size={17}/>}
                 {submitting ? copy.sending : t("send")}
@@ -128,9 +132,10 @@ export default function ContactForm({partner=false}:{partner?:boolean}) {
               <div className="mt-6 space-y-6">
                 <div className="flex gap-3"><MapPin className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("address")}</p><p className="mt-1 text-sm leading-6 text-slate-600">{addresses[locale]}</p></div></div>
                 <div className="flex gap-3"><Phone className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">EDENLIFE International</p><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149706528">+1 514-970-6528</a><a className="mt-1 block text-sm text-slate-600 hover:text-blue-700" href="tel:+15149497884">+1 514-949-7884</a></div></div>
-                <div className="flex gap-3"><Mail className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("email")}</p><a className="mt-1 block break-all text-sm text-slate-600 hover:text-blue-700" href="mailto:contact@edenlifeintl.org">contact@edenlifeintl.org</a></div></div>
+                <div className="flex gap-3"><Mail className="mt-1 shrink-0 text-blue-700" size={20}/><div><p className="text-sm font-semibold text-slate-800">{t("email")}</p><a className="mt-1 block break-all text-sm text-slate-600 hover:text-blue-700" href={"mailto:"+inbox}>{inbox}</a></div></div>
               </div>
             </section>
+            {!partner&&<Directory locale={locale} full/>}
             <section className="rounded-3xl bg-[#082e5b] p-7 text-white">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-sky-200">EDENLIFE</p>
               <h2 className="mt-3 text-2xl font-extrabold">Modernité · Créativité · Productivité</h2>
