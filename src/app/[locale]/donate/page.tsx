@@ -20,16 +20,16 @@ import {
 } from "lucide-react";
 
 const appeal = {
-  fr: ["Pourquoi donner ?", "Votre don peut aider un enfant à s’équiper pour l’école, une famille à accéder aux soins ou un jeune à apprendre un métier."],
-  en: ["Why give?", "Your gift can help a child get school supplies, a family access health care or a young person learn a trade."],
-  es: ["¿Por qué donar?", "Su donación puede ayudar a un niño a conseguir material escolar, a una familia a recibir atención médica o a un joven a aprender un oficio."],
+  fr: ["Donner, c’est", "ouvrir des portes.", "Votre don peut offrir du matériel scolaire à un enfant, des soins à une famille ou une formation à un jeune."],
+  en: ["Your gift", "opens doors.", "You can help a child get school supplies, a family access health care or a young person learn a trade."],
+  es: ["Su donación", "abre puertas.", "Puede ayudar a un niño a conseguir material escolar, a una familia a recibir atención médica o a un joven a aprender un oficio."],
 };
 
 const AMOUNTS = [10, 25, 50, 100, 250, 500];
 
 export default function DonatePage() {
   const locale=useLocale();
-  const [why,impact]=appeal[locale as keyof typeof appeal];
+  const [headline,accent,impact]=appeal[locale as keyof typeof appeal];
   const [failed,setFailed]=useState(false);
   const t = useTranslations("donate");
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
@@ -76,19 +76,24 @@ export default function DonatePage() {
 
   return (
     <section className="min-h-[calc(100vh-4rem)] bg-gray-50 pb-12 dark:bg-gray-950">
-      <header className="relative isolate overflow-hidden bg-[#06264b] text-white">
-        <Image src="/images/formation-solaire.webp" alt="" fill priority sizes="100vw"
-          className="-z-20 object-cover object-[83%_40%] sm:object-[center_29%]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#051e40f5,#052951cd_65%,#05295166)] sm:bg-[linear-gradient(90deg,#051e40fa_5%,#062e58ed_39%,#0634609c_59%,#062e5810_85%)]" />
-        <div className="mx-auto max-w-6xl px-5 py-7 sm:px-6 sm:py-9">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">
-            <Heart size={17} fill="currentColor" aria-hidden />{why}
+      <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+        <header className="relative isolate mb-5 overflow-hidden rounded-2xl bg-[#062749] text-white sm:mb-7 sm:rounded-3xl">
+          <div className="relative h-40 sm:h-48 md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[69%]">
+            <Image src="/images/eli-education.webp" alt="" fill priority
+              sizes="(min-width:1152px) 762px, (min-width:768px) 69vw, 100vw"
+              className="object-cover object-[62%_38%] md:object-[49%_40%]" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,#062749,transparent_34%)] md:bg-[linear-gradient(90deg,#062749,#062749ed_12%,#06274980_27%,transparent_44%)]"/>
           </div>
-          <h1 className="my-3 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{t("title")}</h1>
-          <p className="max-w-xl text-base leading-6 text-white sm:w-[59%] lg:text-lg lg:leading-7">{impact}</p>
-        </div>
-      </header>
-      <div className="mx-auto max-w-6xl px-3 pt-6 sm:px-6 sm:pt-8">
+          <div className="relative -mt-3 px-5 pb-6 md:mt-0 md:w-[54%] md:py-8 md:pl-8 lg:pl-11">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.16em]">
+              <Heart size={16} fill="currentColor" aria-hidden className="text-amber-300"/>{t("title")}
+            </div>
+            <h1 className="my-3 text-[clamp(1.65rem,7vw,2.25rem)] font-extrabold leading-[1.07] tracking-tight md:text-[clamp(2rem,4.1vw,3rem)]">
+              {headline} <span className="block text-amber-300">{accent}</span>
+            </h1>
+            <p className="max-w-[26rem] text-sm leading-6 text-sky-50 md:max-w-[90%] lg:max-w-[26rem] lg:text-base">{impact}</p>
+          </div>
+        </header>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Donation Form */}
           <div className="lg:col-span-2 space-y-6">
