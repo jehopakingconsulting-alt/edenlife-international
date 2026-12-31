@@ -15,7 +15,7 @@ const byPage:Record<string,Service>={
  login:"support","reset-password":"support",security:"support",elearning:"support",invitation:"support",
  "qui-sommes-nous":"direction",vision:"direction",projects:"partenaires",
  certificates:"administration",admin:"administration",donate:"administration",
- store:"contact",events:"contact",media:"contact",gallery:"contact",blog:"contact",
+ store:"contact",events:"contact",media:"contact",gallery:"contact",blog:"contact",actualites:"contact",
  dashboard:"support","dashboard/adhesions":"adhesion","dashboard/command":"direction",
  "dashboard/governance":"direction","dashboard/office":"administration","dashboard/personnel":"administration"
 };

@@ -18,7 +18,7 @@ export function PortalNotice({ locale, state }: { locale: Locale; state: "blocke
 
 export function VisitorSpace({ locale }: { locale: Locale }) {
   const t = portalCopy(locale);
-  const links = [["projects", t.projects], ["events", t.events], ["elearning", t.learning], ["blog", locale === "fr" ? "Actualités" : locale === "es" ? "Noticias" : "News"]];
+  const links = [["projects", t.projects], ["events", t.events], ["elearning", t.learning], ["actualites", locale === "fr" ? "Actualités" : locale === "es" ? "Noticias" : "News"]];
   return <section className="bg-slate-50 px-6 py-16">
     <div className="mx-auto max-w-5xl">
       <div className="rounded-3xl bg-[#07366d] p-8 text-white sm:p-12">

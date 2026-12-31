@@ -37,7 +37,7 @@ export async function CommunityButton({locale:l}:{locale:Locale}){
 }
 export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Locale;page?:number;full?:boolean}){
  if(!Number.isInteger(page)||page<1||page>1000)notFound();
- const t=words[l],base="/"+l+"/blog",Heading=full?"h1":"h2";
+ const t=words[l],base="/"+l+"/actualites",Heading=full?"h1":"h2";
  const {rows,failed}=await published(page);
  const visible=full?rows.slice(0,12):rows.slice(0,12).filter(p=>topicIndex(p.occasion)!==3).slice(0,2);
  const cards=visible.map(p=>({
@@ -47,7 +47,7 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   url:full?(p.asset?"https://www.youtube.com/watch?v="+p.asset:""):base+"#news-"+p.id,
  }));
  if(page===1){
-  const paths=slugs.map(s=>"/blog/"+s);
+  const paths=slugs.map(s=>"/actualites/"+s);
   const images=art;
   for(const [i,[tag,title,body,action]] of pastoral[l].map(a=>[...a.slice(0,3),t[6]]).entries()){
    if(cards.length>=2)break;

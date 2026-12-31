@@ -22,7 +22,7 @@ export function MediaLinks(){
   const {locale,t}=useMediaLabels();
   return <nav aria-label={t[6]} className="flex flex-wrap items-center gap-3 py-6 text-sm font-bold">
     <span className="mr-2">{t[6]}</span>
-    {["#media","gallery","blog","events","#archives"].map((path,i)=>
+    {["#media","gallery","actualites","events","#archives"].map((path,i)=>
       <a key={path} href={`/${locale}/${path}`.replace("/#","#")} className="rounded-full border border-blue-200 bg-white px-4 py-3 text-blue-900 hover:bg-blue-50">
         {t[[11,3,7,8,9][i]]} ↗
       </a>)}
