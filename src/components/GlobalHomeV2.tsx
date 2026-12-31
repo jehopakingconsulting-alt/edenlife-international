@@ -72,7 +72,7 @@ type ChatMessage = { role: "eli" | "visitor"; text: string };
 
 export default function GlobalHomeV2({news,activity}:{news?:React.ReactNode;activity?:React.ReactNode}){
  const locale=useLocale() as "fr"|"en"|"es"; const t=content[locale]||content.fr;
- const [slide,setSlide]=useState(0),[focused,setFocused]=useState(false),[paused,setPaused]=useState(false),[eli,setEli]=useState(false),[question,setQuestion]=useState(""),[chat,setChat]=useState<ChatMessage[]>([{role:"eli",text:t.eliWelcome}]);
+ const [slide,setSlide]=useState(0),[hovering,setHovering]=useState(false),[focused,setFocused]=useState(false),[paused,setPaused]=useState(false),[eli,setEli]=useState(false),[question,setQuestion]=useState(""),[chat,setChat]=useState<ChatMessage[]>([{role:"eli",text:t.eliWelcome}]);
  const [visible,setVisible]=useState(true);
  useEffect(()=>{
    const motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -83,7 +83,7 @@ export default function GlobalHomeV2({news,activity}:{news?:React.ReactNode;acti
    document.addEventListener("visibilitychange",visibility);
    return ()=>{motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",visibility)};
  },[]);
- useEffect(()=>{if(paused||focused||!visible)return;const id=window.setTimeout(()=>setSlide(s=>(s+1)%t.slides.length),6500);return()=>window.clearTimeout(id)},[paused,focused,visible,slide,t.slides.length]);
+ useEffect(()=>{if(paused||focused||hovering||!visible)return;const id=window.setTimeout(()=>setSlide(s=>(s+1)%t.slides.length),6500);return()=>window.clearTimeout(id)},[paused,focused,hovering,visible,slide,t.slides.length]);
  const current=t.slides[slide];
  const cooperation=current[4]==="#partnerships";
  const ambassadorLabel={fr:"Devenir un ambassadeur",en:"Become an ambassador",es:"Ser embajador"}[locale];
@@ -96,7 +96,7 @@ export default function GlobalHomeV2({news,activity}:{news?:React.ReactNode;acti
  <div className="relative mx-auto flex min-h-[690px] max-w-7xl flex-col justify-center px-6 pb-24 pt-14 sm:pb-28 sm:pt-24 lg:min-h-[760px]">
  <div className="mb-8 self-start inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[.16em] backdrop-blur">{t.eyebrow}</div>
  <p className="mb-5 text-xs font-extrabold uppercase tracking-[.28em] text-sky-200">{current[0]}</p><h1 className="max-w-4xl font-heading text-4xl font-extrabold leading-[1.04] tracking-[-.045em] sm:text-6xl lg:text-7xl">{current[1]}</h1><p className="mt-7 max-w-2xl text-base leading-8 text-blue-50/90 sm:text-xl">{current[2]}</p>
- <div className="mt-9 flex flex-wrap gap-3"><a href={cooperation?`/${locale}/ambassadors`:current[4]} className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#07366d] shadow-xl transition hover:-translate-y-1">{cooperation?ambassadorLabel:current[3]}<ArrowRight size={17}/></a><a href={`/${locale}/partenaires`} className="rounded-full border border-white/50 bg-white/5 px-7 py-4 text-sm font-bold text-white backdrop-blur hover:bg-white/15">{t.partner}</a></div>
+ <div className="mt-9 flex flex-wrap gap-3"><a key={current[4]} onPointerEnter={e=>{if(e.pointerType==="mouse")setHovering(true)}} onPointerLeave={()=>setHovering(false)} onPointerCancel={()=>setHovering(false)} onPointerDown={()=>setHovering(true)} onPointerUp={e=>{if(e.pointerType!=="mouse")setHovering(false)}} href={cooperation?`/${locale}/ambassadors`:current[4]} className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#07366d] shadow-xl transition hover:-translate-y-1">{cooperation?ambassadorLabel:current[3]}<ArrowRight size={17}/></a><a href={`/${locale}/partenaires`} className="rounded-full border border-white/50 bg-white/5 px-7 py-4 text-sm font-bold text-white backdrop-blur hover:bg-white/15">{t.partner}</a></div>
  </div></section>
  <section className="relative z-10 mx-auto -mt-8 grid max-w-6xl grid-cols-2 gap-3 px-5 sm:grid-cols-4">{[["2009",locale==="en"?"Declared founding year":locale==="es"?"Año de fundación declarado":"Année de fondation déclarée"],["6",locale==="en"?"Strategic fields":locale==="es"?"Áreas estratégicas":"Domaines stratégiques"],["3",locale==="en"?"Launch languages":locale==="es"?"Idiomas de lanzamiento":"Langues au lancement"],["∞",locale==="en"?"Cooperation opportunities":locale==="es"?"Oportunidades de cooperación":"Possibilités de coopération"]].map(([v,l])=><div key={l} className="rounded-2xl border border-slate-100 bg-white px-4 py-6 text-center shadow-xl"><p className="text-3xl font-extrabold text-[#1267b1]">{v}</p><p className="mt-1 text-xs text-slate-500">{l}</p></div>)}</section>
  <section id="mission" className="mx-auto grid max-w-7xl scroll-mt-20 gap-6 px-6 py-14 sm:py-20 lg:gap-12 lg:grid-cols-[.85fr_1.15fr] lg:items-center"><div><p className="text-xs font-extrabold uppercase tracking-[.24em] text-[#1673b9]">{t.tagline}</p><h2 className="mt-5 font-heading text-3xl font-extrabold leading-tight text-[#082e5b] sm:text-5xl">{t.mission}</h2></div>
