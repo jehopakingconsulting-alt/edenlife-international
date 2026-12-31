@@ -1,0 +1,15 @@
+.scene{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.36;container-type:inline-size;background:linear-gradient(132deg,#fcefd8,#e9c994)}
+.scene::before{content:"";position:absolute;width:115%;height:160%;background:linear-gradient(140deg,#ffffff65,transparent 62%);border-radius:50%;top:-65%;left:-37%;z-index:-1}
+.scene::after{content:"";position:absolute;bottom:8%;width:54%;height:7%;background:#10294440;filter:blur(2.6cqw);border-radius:100%;z-index:-1}
+.shape{display:grid;place-items:center;position:relative;box-shadow:2cqw 3cqw 4cqw #1c334232}
+.shape img{width:63%;height:auto;mix-blend-mode:multiply}
+.tote .shape{width:43%;aspect-ratio:1.12;margin-top:17%;border-radius:2% 2% 9% 9%;transform:rotate(-6deg);background:repeating-linear-gradient(90deg,#8674540a 0 1px,transparent 1px 3px),linear-gradient(90deg,#d8c8a8,#fff9ed 12%,#fffdf5 70%,#dbccaf);border-top:1cqw double #c1b28e}
+.tote .shape::before{content:"";position:absolute;bottom:92%;width:50%;height:57%;border:3cqw solid #f8eed6;border-bottom:0;border-radius:50% 50% 0 0;filter:drop-shadow(.6cqw .5cqw .5cqw #77602c38)}
+.notebook{background:linear-gradient(145deg,#c0ddff,#729fce)}
+.notebook .shape{width:36%;aspect-ratio:.72;border-radius:1cqw 3cqw 3cqw 1cqw;background:linear-gradient(90deg,#0d345e,#14518a 5%,#092e58 8%,#154775 12%,#082c54);transform:rotate(12deg);box-shadow:.3cqw .9cqw #f9f3df,.6cqw 1.6cqw #123359,3cqw 5cqw 6cqw #12345655}
+.notebook .shape::before{content:"";position:absolute;right:8%;background:#e4b554;width:4.5%;height:101%;box-shadow:1px 0 2px #0018}
+.notebook .shape img{mix-blend-mode:normal;background:white;border-radius:4%;padding:1cqw}
+.mug{background:linear-gradient(125deg,#cef2ea,#82bdaf)}
+.mug .shape{width:36%;margin-right:8%;aspect-ratio:.94;border-radius:5% 5% 17% 17% / 6% 6% 12% 12%;background:linear-gradient(90deg,#c0ccc9,#fafdfc 18%,white 46%,#d8e3df 88%,#adbab8);transform:rotate(-5deg)}
+.mug .shape::before{content:"";position:absolute;left:99%;width:39%;height:66%;border:4cqw solid #f5f9f7;border-left:0;border-radius:0 70% 70% 0;box-shadow:inset -1cqw 0 1.6cqw #50787250}
+.mug .shape::after{content:"";position:absolute;top:-4%;width:100%;height:12%;background:linear-gradient(#8e9d9d,#d2dede);border:1.2cqw solid #fafafa;border-radius:50%}

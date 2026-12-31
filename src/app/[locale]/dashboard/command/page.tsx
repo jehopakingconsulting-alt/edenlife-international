@@ -50,7 +50,7 @@ export default async function Command({params,searchParams}:{params:Promise<{loc
  <h1 className="my-3 text-3xl font-bold sm:text-4xl">{t[0]}</h1><p>{x.today} UTC</p></div>
  <div className="rounded-xl bg-white p-1 text-slate-800"><PortalLogout locale={locale}/></div></div>
  <nav className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold underline underline-offset-4">
- <Link href={portalPath(locale,ctx.role)}>{t[2]}</Link><Link href={root+"governance"}>{t[52]}</Link>
+ <Link href={root+"store"}>ELI STORE</Link><Link href={portalPath(locale,ctx.role)}>{t[2]}</Link><Link href={root+"governance"}>{t[52]}</Link>
  <Link href={root+"personnel"}>{t[48]}</Link><Link href={root+"decisions"}>{t[31]}</Link><Link href={root+"office"}>{t[17]}</Link>
  <Link href={root+"global?country="+country}>{({fr:"Déploiement mondial",en:"Global network",es:"Red mundial"})[locale]}</Link><a href="#calendar">{t[28]}</a></nav></header>
  <form className={panel+" grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"}>

@@ -16,7 +16,7 @@ export function Footer(){
  const l=localeOf(useLocale()),f=useTranslations("footer"),nav=useTranslations("nav"),t=labels[l];
  const groups=[
   [[nav("home"),""],[nav("projects"),"/projects"],[t[2],"/blog"],[t[3],"/media"],[nav("events"),"/events"]],
-  [[t[4],"/register"],[t[5],"/ambassadors"],[{fr:"Espace partenaires",en:"Partner hub",es:"Espacio de socios"}[l],"/partenaires"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
+  [["ELI STORE","/store"],[t[4],"/register"],[t[5],"/ambassadors"],[{fr:"Espace partenaires",en:"Partner hub",es:"Espacio de socios"}[l],"/partenaires"],[t[6],"/contact"],[t[7],"/donate"],[t[8],"/login"]]
  ];
  const heading="mb-4 text-xs font-extrabold uppercase tracking-[.14em] text-sky-300";
  return <footer id="footer" className="border-t-4 border-sky-400 bg-[#061f40] text-sm text-slate-200">

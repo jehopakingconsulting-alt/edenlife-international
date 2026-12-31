@@ -1,4 +1,6 @@
 "use client";
+import StoreArt from "./StoreArt";
+import {commitment} from "@/lib/store";
 import QuickActions from "./QuickActions";
 import Newsletter from "./Newsletter";
 import Image from "next/image";
@@ -119,6 +121,14 @@ export default function GlobalHomeV2({news,activity}:{news?:React.ReactNode;acti
    <div className="grid gap-4 sm:grid-cols-2">
     {([{href:"register",title:t.member,description:t.memberText,Icon:Users},{href:"ambassadors",title:t.ambassador,description:t.ambassadorText,Icon:Globe2}]).map(({href,title,description,Icon})=><a key={href} href={`/${locale}/${href}`} className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-sky-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1267b1]"><Icon size={28} className="text-[#1267b1]"/><p className="mt-5 text-lg font-bold text-[#082e5b]">{title}</p><p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{description}</p><ArrowRight size={20} className="mt-5 text-[#1267b1] transition group-hover:translate-x-1"/></a>)}
    </div>
+  </div>
+ </section>
+ <section className="mx-auto my-12 grid max-w-6xl items-center gap-7 overflow-hidden rounded-3xl bg-[#082e5b] text-white sm:grid-cols-[.75fr_1.25fr]">
+  <StoreArt code="tote"/>
+  <div className="px-6 pb-8 sm:py-8 sm:pr-10">
+   <h2 className="text-3xl font-black text-amber-300">ELI STORE</h2>
+   <p className="my-5 leading-7">{commitment[locale]}</p>
+   <a href={"/"+locale+"/store"} className="inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 font-bold text-blue-950">{{fr:"Découvrir la boutique",en:"Explore the store",es:"Visitar la tienda"}[locale]}<ArrowRight size={18}/></a>
   </div>
  </section>
  <PastorBanner locale={locale}/>

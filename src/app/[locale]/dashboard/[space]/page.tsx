@@ -43,6 +43,7 @@ export default async function SpacePage({ params,searchParams }: {params: Promis
           <div className="rounded-xl bg-white p-1 text-slate-800"><PortalLogout locale={locale}/></div>
         </div>
         <p className="mt-5 max-w-3xl text-blue-100">{roleDescription(locale,ctx.role)}</p>
+        <Link href={"/"+locale+"/store"} className="mr-6 mt-3 inline-block rounded-full bg-amber-300 px-4 py-2 font-bold text-blue-950">ELI STORE →</Link>
         {compliance&&<Link href={"/"+locale+"/dashboard/compliance"} className="mr-6 mt-3 inline-block font-bold text-sky-100 underline">{{fr:"Gouvernance et conformité",en:"Governance and compliance",es:"Gobernanza y cumplimiento"}[locale]}</Link>}
         {identityPreview()&&<Link href={"/"+locale+"/dashboard/academy"} className="mr-6 mt-3 inline-block font-bold text-sky-100 underline">EDENLIFE Academy</Link>}
         {identityPreview()&&<Link className="mt-3 inline-block font-bold text-sky-100 underline" href={"/"+locale+"/dashboard/recruitment"}>{{fr:"Recrutement et intégration",en:"Recruitment and onboarding",es:"Selección e incorporación"}[locale]}</Link>}
