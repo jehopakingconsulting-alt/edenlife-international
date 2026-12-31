@@ -18,10 +18,17 @@ import {
   Loader2,
 } from "lucide-react";
 
+const appeal = {
+  fr: ["Pourquoi donner ?", "Votre don peut aider un enfant à s’équiper pour l’école, une famille à accéder aux soins ou un jeune à apprendre un métier."],
+  en: ["Why give?", "Your gift can help a child get school supplies, a family access health care or a young person learn a trade."],
+  es: ["¿Por qué donar?", "Su donación puede ayudar a un niño a conseguir material escolar, a una familia a recibir atención médica o a un joven a aprender un oficio."],
+};
+
 const AMOUNTS = [10, 25, 50, 100, 250, 500];
 
 export default function DonatePage() {
   const locale=useLocale();
+  const [why,impact]=appeal[locale as keyof typeof appeal];
   const [failed,setFailed]=useState(false);
   const t = useTranslations("donate");
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
@@ -67,19 +74,20 @@ export default function DonatePage() {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-gray-950 py-12">
-      <div className="mx-auto max-w-6xl px-3 sm:px-6">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 mb-4">
-            <Heart className="h-7 w-7" />
+    <section className="min-h-[calc(100vh-4rem)] bg-gray-50 pb-12 dark:bg-gray-950">
+      <header className="relative isolate overflow-hidden bg-[#06264b] text-white">
+        <Image src="/images/formation-solaire.webp" alt="" fill priority sizes="100vw"
+          className="-z-20 object-cover object-[83%_40%] sm:object-[center_29%]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#051e40f5,#052951cd_65%,#05295166)] sm:bg-[linear-gradient(90deg,#051e40fa_5%,#062e58ed_39%,#0634609c_59%,#062e5810_85%)]" />
+        <div className="mx-auto max-w-6xl px-5 py-7 sm:px-6 sm:py-9">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">
+            <Heart size={17} fill="currentColor" aria-hidden />{why}
           </div>
-          <h1 className="text-3xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
-            {t("subtitle")}
-          </p>
+          <h1 className="my-3 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{t("title")}</h1>
+          <p className="max-w-xl text-base leading-6 text-white sm:w-[59%] lg:text-lg lg:leading-7">{impact}</p>
         </div>
-
+      </header>
+      <div className="mx-auto max-w-6xl px-3 pt-6 sm:px-6 sm:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Donation Form */}
           <div className="lg:col-span-2 space-y-6">

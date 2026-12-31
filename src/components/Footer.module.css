@@ -16,6 +16,7 @@
   }
 }
 @media (width >= 640px) {
+  .bottom { padding-inline-start: clamp(0px, 720px - 50vw, 3.5rem); }
   main:has(:global(#join)) + footer .bottom {
     padding-inline: clamp(0px, 712px - 50vw, 3.5rem) clamp(0px, 924px - 50vw, 16.75rem);
   }
