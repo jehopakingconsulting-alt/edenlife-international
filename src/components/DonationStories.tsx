@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play} from "lucide-react";
+import {ArrowUpRight} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
 import type {Locale} from "@/lib/portal/access";
 
@@ -32,9 +32,9 @@ const stories = [
   }
 ];
 const labels={
-  fr:["Messages d’ELI","Précédent","Suivant","Suspendre le défilement","Lancer le défilement","Nouvel onglet"],
-  en:["ELI messages","Previous","Next","Pause slideshow","Play slideshow","New tab"],
-  es:["Mensajes de ELI","Anterior","Siguiente","Pausar presentación","Iniciar presentación","Nueva pestaña"]
+  fr:["Messages d’ELI","Nouvel onglet"],
+  en:["ELI messages","New tab"],
+  es:["Mensajes de ELI","Nueva pestaña"]
 };
 
 export default function DonationStories({locale}:{locale:Locale}){
@@ -43,8 +43,9 @@ export default function DonationStories({locale}:{locale:Locale}){
   const [playing,play]=useState(false);
   const [inView,show]=useState(false);
   const [hover,hold]=useState(false);
+  const [focused,setFocused]=useState(false);
   const t=labels[locale];
-  const running=playing&&inView&&!hover;
+  const running=playing&&inView&&!hover&&!focused;
 
   useEffect(()=>{
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,15 +72,10 @@ export default function DonationStories({locale}:{locale:Locale}){
     return ()=>window.clearInterval(id);
   },[running]);
 
-  function change(step:number){
-    play(false);
-    select(i=>(i+step+stories.length)%stories.length);
-  }
-  const control="grid size-11 place-items-center rounded-full border border-white/25 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300";
   return <section ref={region} aria-label={t[0]} data-stories
     onPointerEnter={e=>{if(e.pointerType==="mouse")hold(true)}} onPointerLeave={()=>hold(false)}
-    onFocus={e=>{if(e.target.matches(":focus-visible"))play(false)}}
-    className="mx-auto flex min-h-[510px] max-w-md flex-col overflow-hidden rounded-2xl bg-[#06274c] text-white shadow-md lg:max-w-none">
+    onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+    className="mx-auto flex max-w-md flex-col overflow-hidden rounded-2xl bg-[#06274c] text-white shadow-md lg:max-w-none">
     <div className="relative h-56 overflow-hidden">
       {stories.map((story,i)=><Image key={story.path} fill alt="" src={story.image}
         sizes="(min-width:1024px) 350px, 100vw" style={{objectPosition:story.position}}
@@ -87,7 +83,7 @@ export default function DonationStories({locale}:{locale:Locale}){
       <div className="absolute inset-0 bg-linear-to-t from-[#06274c] via-transparent to-black/20"/>
       <p className="absolute left-4 top-4 rounded-full bg-[#061f40]/90 px-3 py-1.5 text-xs font-bold text-white">{t[0]}</p>
     </div>
-    <div aria-live={running?"off":"polite"} aria-atomic="true" className="relative -mt-3 grid flex-1 px-5">
+    <div aria-live={running?"off":"polite"} aria-atomic="true" className="relative -mt-3 grid flex-1 px-5 pb-5">
       {stories.map((current,i)=>{
         const [tag,title,description,action]=current[locale];
         return <div key={current.path} aria-hidden={i!==index}
@@ -97,18 +93,10 @@ export default function DonationStories({locale}:{locale:Locale}){
       <p className="mb-4 mt-3 text-sm leading-5 text-sky-50">{description}</p>
       <a href={"/"+locale+"/"+current.path} target="_blank" rel="noopener noreferrer"
         className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-amber-300 px-4 py-2 text-sm font-bold text-[#06274c] hover:bg-amber-200">
-        {action}<ArrowUpRight size={17} aria-hidden/><span className="sr-only"> ({t[5]})</span>
+        {action}<ArrowUpRight size={17} aria-hidden/><span className="sr-only"> ({t[1]})</span>
       </a>
         </div>;
       })}
-    </div>
-    <div className="mx-5 mt-4 flex items-center justify-between border-t border-white/20 py-3">
-      <span className="text-sm font-bold tabular-nums">0{index+1} <span className="text-sky-200">/ 0{stories.length}</span></span>
-      <div className="flex gap-2">
-        <button type="button" className={control} aria-label={t[1]} onClick={()=>change(-1)}><ChevronLeft size={18}/></button>
-        <button type="button" className={control} aria-label={playing?t[3]:t[4]} onClick={()=>play(v=>!v)}>{playing?<Pause size={16}/>:<Play size={16}/>}</button>
-        <button type="button" className={control} aria-label={t[2]} onClick={()=>change(1)}><ChevronRight size={18}/></button>
-      </div>
     </div>
   </section>
 }
