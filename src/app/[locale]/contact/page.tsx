@@ -95,7 +95,7 @@ export default function ContactPage() {
                   <MapPin className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium">{t("address")}</p>
-                    <p className="text-sm text-gray-500">{t("address_value")}</p>
+                    <p className="text-sm text-gray-500 whitespace-pre-line">{t("address_value")}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">

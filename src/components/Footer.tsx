@@ -58,7 +58,7 @@ export function Footer() {
             <ul className="mt-4 space-y-3">
               <li className="flex items-start gap-2 text-sm">
                 <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-blue-400" />
-                {t("address")}
+                <span className="whitespace-pre-line">{t("address")}</span>
               </li>
               <li className="flex items-center gap-2 text-sm">
                 <Phone className="h-4 w-4 shrink-0 text-blue-400" />
