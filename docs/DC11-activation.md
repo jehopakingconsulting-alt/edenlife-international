@@ -2,7 +2,7 @@
 
 ## Parcours
 
-- Le bouton **Agir** ouvre les actions rapides à côté d’ELI. L’infolettre figure sous le carrousel et les chiffres clés sur l’accueil et dans le pied de page des autres pages.
+- Le bouton **Agir** ouvre les actions rapides à côté d’ELI. L’infolettre figure juste avant le pied de page sur l’accueil et dans le pied de page des autres pages.
 - Le formulaire /fr/register crée une demande, sans mot de passe. Remplacer fr par en ou es pour les deux autres langues. Les 11 coordinations proposées correspondent aux unités de niveau 1 d’Haïti. Les autres territoires disposent du lien de contact.
 - Le CD ou le SDRH disposant d’un mandat actif pour la même unité, d’un compte actif, d’un courriel confirmé et de la double authentification peut traiter les demandes dans /fr/dashboard/adhesions. Une seule décision est requise et la première décision clôt la demande. Le système conserve le mandat, la date et l’auteur. L’accord concerne le dossier. Il ne crée pas automatiquement un compte ni un accès institutionnel.
 - Sans mandat, la demande reste en attente. Attribuer uniquement les mandats approuvés par la Direction dans le circuit institutionnel existant.

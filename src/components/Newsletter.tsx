@@ -14,9 +14,9 @@ export default function Newsletter({locale,landing=false}:{locale:keyof typeof c
  const path=usePathname();
  if(!landing&&/^\/(fr|es|en)\/?$/.test(path))return null;
  const saved={fr:"Demande enregistrée. L’abonnement reste en attente de confirmation par courriel.",en:"Request saved. Email confirmation is still pending.",es:"Solicitud registrada. Queda pendiente la confirmación por correo."};
- return <section id="newsletter" aria-labelledby="newsletter-title" className={"grid grid-cols-1 gap-5 lg:grid-cols-2 "+(landing?"":"mb-10 border-b border-white/20 pb-9")}>
+ return <section id="newsletter" aria-labelledby="newsletter-title" className={"scroll-mt-28 grid grid-cols-1 gap-5 lg:grid-cols-2 "+(landing?"":"mb-10 border-b border-white/20 pb-9")}>
  <div><h2 id="newsletter-title" className="text-2xl font-bold text-white">{t[0]}</h2>
- <p className="mt-2">{t[1]}</p><a className="mt-2 inline-block text-sky-200 underline" href="mailto:contact@edenlifeintl.org">contact@edenlifeintl.org</a></div>
+ <p className="mt-2">{t[1]}</p><a className="mt-2 inline-block text-sky-200 underline" href="mailto:infolettre@edenlifeintl.org">infolettre@edenlifeintl.org</a></div>
  <form method="post" className="min-w-0" aria-busy={state===1} onChange={()=>{if(state>1)set(0)}} onSubmit={async e=>{
    e.preventDefault();if(state===1)return;
    const form=e.currentTarget, data=new FormData(form);
