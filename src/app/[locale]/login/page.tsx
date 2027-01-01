@@ -3,7 +3,8 @@ import {useFormReady} from "@/components/useFormReady";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "next-intl";
-import { useState } from "react";
+import PortalPassword from "@/components/PortalPassword";
+import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { localeOf } from "@/lib/portal/access";
 
@@ -16,9 +17,11 @@ export default function LoginPage() {
  const ready=useFormReady();
   const locale=localeOf(useLocale()), t=formCopy[locale];
   const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(false),[recovery,setRecovery]=useState(false),[sent,setSent]=useState(false);
+  const [invalidLink,setInvalidLink]=useState(false);
+  useEffect(()=>{setInvalidLink(new URLSearchParams(window.location.search).get("error")==="auth")},[]);
   async function submit(e:React.FormEvent) {
     e.preventDefault(); if(busy)return;
-    setBusy(true);setError(false);setSent(false);
+    setInvalidLink(false);setBusy(true);setError(false);setSent(false);
     try {
       const supabase=createClient();
       if(recovery) {
@@ -29,7 +32,7 @@ export default function LoginPage() {
       } else {
         const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
         if(error) throw error;
-        window.location.assign("/"+locale+"/dashboard");
+        window.location.replace("/"+locale+"/dashboard");
         return;
       }
     } catch { setError(true); }
@@ -40,14 +43,15 @@ export default function LoginPage() {
       <Image src="/logo-edenlife.png" alt="EDENLIFE International" width={119} height={48} className="mx-auto h-12 w-auto"/>
       <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-8">
         <h1 className="text-2xl font-bold">{recovery?t.forgot:t.title}</h1><p className="mt-2 text-slate-600">{t.subtitle}</p>
+        {invalidLink&&<p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{{fr:"Ce lien n’a pas pu être validé. Connectez-vous ou demandez un nouveau lien avec « Mot de passe oublié ? ».",en:"We could not verify this link. Sign in or use Forgot your password to request another link.",es:"No se pudo verificar el enlace. Inicie sesión o solicite otro enlace con «¿Olvidó su contraseña?»."}[locale]}</p>}
         {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{recovery?{fr:"Demande impossible pour le moment. Réessayez plus tard.",en:"Unable to request a reset. Please try later.",es:"No se pudo solicitar el cambio. Inténtelo más tarde."}[locale]:t.error}</p>}
         {sent&&<p role="status" className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{t.sent}</p>}
         <form method="post" onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-semibold">{t.email}<input disabled={!ready} type="email" required autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>
-          {!recovery&&<label className="block text-sm font-semibold">{t.password}<input disabled={!ready} type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>}
+          {!recovery&&<PortalPassword disabled={!ready||busy} label={t.password} value={password} onChange={setPassword}/>}
           <button type="submit" disabled={!ready||busy} className="w-full rounded-xl bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{recovery?t.reset:t.submit}</button>
         </form>
-        <button type="button" disabled={!ready||busy} onClick={()=>{setRecovery(!recovery);setPassword("");setSent(false);setError(false);}} className="mt-4 text-sm font-semibold text-blue-700">{recovery?t.back:t.forgot}</button>
+        <button type="button" disabled={!ready||busy} onClick={()=>{setInvalidLink(false);setRecovery(!recovery);setPassword("");setSent(false);setError(false);}} className="mt-4 text-sm font-semibold text-blue-700">{recovery?t.back:t.forgot}</button>
         <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-blue-700"><Link href={"/"+locale+"/register"}>{t.register}</Link><Link href={"/"+locale}>{t.pending}</Link></div>
       </div>
     </div>

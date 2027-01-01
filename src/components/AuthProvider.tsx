@@ -15,8 +15,13 @@ export function AuthProvider({children}:{children:React.ReactNode}){
   try{
     const result=supabase?await supabase.auth.getUser():null;
     const current=result?.error?null:result?.data.user??null;
-    const next=current&&supabase?await supabase.from("profiles").select("first_name,last_name").eq("id",current.id).maybeSingle():null;
-    if(id===generation.current.value){setUser(current);setProfile(next?.error?null:next?.data??null);}
+    if(id!==generation.current.value)return;
+    setUser(current);
+    setProfile(null);
+    setLoading(false);
+    if(!current||!supabase)return;
+    const next=await Promise.resolve(supabase.from("profiles").select("first_name,last_name").eq("id",current.id).maybeSingle()).catch(()=>null);
+    if(id===generation.current.value)setProfile(next?.error?null:next?.data??null);
   }catch{if(id===generation.current.value){setUser(null);setProfile(null);}}
   finally{if(id===generation.current.value)setLoading(false);}
  },[supabase]);

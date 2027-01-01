@@ -1,4 +1,6 @@
 "use client";
+import PortalPassword from "@/components/PortalPassword";
+import PortalLogout from "@/components/PortalLogout";
 import { useLocale } from "next-intl";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -12,6 +14,7 @@ const copy = {
 export default function ResetPasswordPage(){
  const locale=localeOf(useLocale()),t=copy[locale];
  const [password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(false);
+ const [saved,setSaved]=useState(false);
  async function submit(e:React.FormEvent){
    e.preventDefault(); if(busy)return; setError(false);
    if(password.length<12||password!==confirm){setError(true);return;}
@@ -22,17 +25,20 @@ export default function ResetPasswordPage(){
      if(authError||!user)throw new Error("No verified session");
      const {error}=await supabase.auth.updateUser({password});
      if(error)throw error;
-     await supabase.auth.signOut({scope:"local"});
-     window.location.assign("/"+locale+"/login");
+     setPassword("");setConfirm("");setSaved(true);
+     const result=await supabase.auth.signOut({scope:"local"});
+     if(result.error)throw result.error;
+     window.location.replace("/"+locale+"/login");
    }catch{setError(true);setBusy(false);}
  }
  return <section className="mx-auto max-w-md px-6 py-16">
   <h1 className="text-2xl font-bold">{t.title}</h1>
+  {saved&&error?<div className="mt-5 space-y-4"><p role="alert">{{fr:"Mot de passe enregistré. La déconnexion a échoué. Réessayez de vous déconnecter.",en:"Password saved. Sign out failed. Please try signing out again.",es:"Contraseña guardada. No se pudo cerrar la sesión. Inténtelo de nuevo."}[locale]}</p><PortalLogout locale={locale}/></div>:<>
   {error&&<p role="alert" className="mt-4 text-red-700">{t.error}</p>}
   <form onSubmit={submit} className="mt-6 space-y-4">
-   <label className="block font-semibold">{t.password}<input type="password" minLength={12} autoComplete="new-password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>
-   <label className="block font-semibold">{t.confirm}<input type="password" minLength={12} autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3"/></label>
+   <PortalPassword newPassword disabled={busy} label={t.password} value={password} onChange={setPassword}/>
+   <PortalPassword newPassword disabled={busy} label={t.confirm} value={confirm} onChange={setConfirm}/>
    <button disabled={busy} className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50">{t.save}</button>
-  </form>
+  </form></>}
  </section>;
 }

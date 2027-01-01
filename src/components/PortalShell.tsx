@@ -1,3 +1,4 @@
+import mail from "@/lib/mailboxes.json";
 import Link from "next/link";
 import { portalCopy } from "@/lib/portal/copy";
 import type { Locale } from "@/lib/portal/access";
@@ -10,6 +11,7 @@ export function PortalNotice({ locale, state }: { locale: Locale; state: "blocke
       <h1 className="text-2xl font-bold text-slate-900">{t[state]}</h1>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <Link href={"/" + locale} className="font-semibold text-blue-700">{t.home}</Link>
+        <a href={"mailto:"+mail.support} className="break-all font-semibold text-blue-700 underline">{mail.support}</a>
         <PortalLogout locale={locale}/>
       </div>
     </div>
