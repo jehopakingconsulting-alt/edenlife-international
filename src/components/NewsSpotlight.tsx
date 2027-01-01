@@ -39,8 +39,8 @@ export function Spotlight({stories,locale}:{stories:Story[];locale:Locale}){
  <div className="flex h-full touch-pan-y transition-transform duration-500 ease-out motion-reduce:transition-none" style={{transform:"translateX(-"+index*100+"%)"}} aria-live={play?"off":"polite"}>
  {stories.map((c,i)=><a key={c.key} href={c.url} inert={i!==index} aria-label={c.title} className="group flex w-full min-w-0 shrink-0 flex-col rounded-2xl focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-300">
  <div className="relative min-h-48 flex-1 overflow-hidden sm:min-h-72">
- <Image fill unoptimized alt="" src={c.image} referrerPolicy="no-referrer" className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" style={{objectPosition:c.image.includes("solaire")?"82% center":c.image.includes("pasteurs")?"70% 36%":"center"}}/>
- <div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>
+ <Image fill unoptimized alt="" src={c.image} referrerPolicy="no-referrer" className={c.key==="voeux-2027"?"object-contain":"object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"} style={{objectPosition:c.image.includes("solaire")?"82% center":c.image.includes("pasteurs")?"70% 36%":"center"}}/>
+ {c.key!=="voeux-2027"&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
  </div>
  <div className="p-5 pb-5 sm:px-8 sm:pb-5">
  <p className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-sky-200"><span className="rounded-md bg-amber-300 px-2 py-1 text-blue-950">{c.badge}</span>{c.date&&<time dateTime={c.date}>{new Date(c.date).toLocaleDateString(locale,{timeZone:"America/Toronto"})}</time>}{c.tag}</p>

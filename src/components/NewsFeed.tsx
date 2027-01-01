@@ -1,3 +1,4 @@
+import {wishes,wishesPath} from "./NewYear2027";
 import {cache} from "react";
 import {CommunityActivity,Spotlight} from "./NewsSpotlight";
 import {topicIndex,topics} from "./CommunityTopics";
@@ -56,6 +57,9 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   const [tag,title,body,action]=marathon[l];
   cards.splice(2,0,{key:"marathon",lang:l,date:"",tag,title,body,action,image:"/eli/marathon.webp",url:base+"/marathon-avenir-2026"});
  }
+ const greeting=wishes[l];
+ const feature={key:"voeux-2027",lang:l,date:"2027-01-01T05:00:00Z",tag:greeting.tag,title:greeting.title,body:greeting.intro,action:greeting.action,image:"/eli/2027-"+l+".webp",url:"/"+l+"/"+wishesPath};
+ if(full&&page===1)cards.unshift(feature);
  const info={
  fr:["Découverte","Énergie verte","Apprendre les métiers du solaire","Comment relier formation professionnelle et développement durable ? Découvrez les domaines d’action d’EDENLIFE.","Explorer nos domaines","Partenariat","EDENLIFE et Mission AGAPE réunissent les pasteurs d’Haïti","Pour Canada 2027, les deux partenaires associent formation biblique et accompagnement des familles.","Découvrir la formation"],
  en:["Discover","Clean energy","Learning solar energy skills","How can job training support sustainable development? Explore EDENLIFE’s areas of work.","Explore our work","Partnership","EDENLIFE and Mission AGAPE bring Haitian pastors together","For Canada 2027, the partners connect biblical education with practical support for families.","Explore the programme"],
@@ -66,6 +70,7 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
  const partner=latest.find(p=>topicIndex(p.occasion)===3);
  const carousel=!full&&page===1&&cards.length>0;
  const stories=carousel?[
+ {...feature,badge:focus[l]},
  {...cards[0],badge:focus[l],image:cards[0].image||"/eden/pasteurs.webp",body:cards[0].body.slice(0,420)},
  {key:"solar",lang:l,badge:info[0],tag:info[1],title:info[2],body:info[3],action:info[4],image:"/images/formation-solaire.webp",url:"#domains",date:""},
  partner?{key:"partner",lang:partner.lang,badge:topics[l][3],tag:"",title:partner.title,body:partner.body.slice(0,420),action:t[6],image:partner.asset?thumb(partner.asset):"/images/formation-solaire.webp",url:base+"#news-"+partner.id,date:partner.release_at}:
@@ -87,8 +92,8 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   return <article key={c.key} id={c.key} className={"min-w-0 scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 shadow-sm "+(lead?"bg-[#062b55] text-white lg:row-span-2":"bg-white")}>
   <div className={lead?"relative h-full flex flex-col justify-end":"flex h-full flex-col sm:flex-row"}>
   {c.image&&<a href={c.url||c.image} aria-label={c.title} className={lead?"relative aspect-[16/9] min-h-44 flex-1":"relative aspect-video shrink-0 sm:aspect-auto sm:w-[37%] sm:min-h-44"}>
-   <Image fill unoptimized alt="" src={c.image} className="object-cover" referrerPolicy="no-referrer"/>
-   {lead&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
+   <Image fill unoptimized alt="" src={c.image} className={c.key===feature.key?"object-contain":"object-cover"} referrerPolicy="no-referrer"/>
+   {lead&&c.key!==feature.key&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
   </a>}
   <div className={"relative min-w-0 break-words "+(lead?"p-6 sm:px-8 sm:pb-8":"p-5 sm:self-center")}>
   <p className={"mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide "+(lead?"text-sky-200":"text-blue-800")}>

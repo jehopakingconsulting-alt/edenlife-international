@@ -5,7 +5,9 @@ import {ArrowUpRight} from "lucide-react";
 import {useEffect, useRef, useState} from "react";
 import type {Locale} from "@/lib/portal/access";
 
-const stories = [
+import {wishes,wishesPath} from "./NewYear2027";
+const summary = (t: typeof wishes.fr)=>[t.tag,t.title,t.intro,t.action];
+const regularStories = [
   {
     image:"/eli/marathon.webp", position:"50% 35%", path:"actualites/marathon-avenir-2026",
     fr:["Message de la présidence","Marathon de l’Avenir 2026","Le tirage est reporté au 25 avril 2027. Consultez les nouvelles modalités pour les participants.","Lire le communiqué"],
@@ -38,6 +40,9 @@ const labels={
 };
 
 export default function DonationStories({locale}:{locale:Locale}){
+  const stories=[{image:"/eli/2027-"+locale+".webp",position:"center",path:wishesPath,
+    fr:summary(wishes.fr),en:summary(wishes.en),es:summary(wishes.es)},...regularStories];
+  const count=stories.length;
   const region=useRef<HTMLElement>(null);
   const [index,select]=useState(0);
   const [playing,play]=useState(false);
@@ -68,9 +73,9 @@ export default function DonationStories({locale}:{locale:Locale}){
   },[]);
   useEffect(()=>{
     if(!running)return;
-    const id=window.setInterval(()=>select(i=>(i+1)%stories.length),8000);
+    const id=window.setInterval(()=>select(i=>(i+1)%count),8000);
     return ()=>window.clearInterval(id);
-  },[running]);
+  },[running,count]);
 
   return <section ref={region} aria-label={t[0]} data-stories
     onPointerEnter={e=>{if(e.pointerType==="mouse")hold(true)}} onPointerLeave={()=>hold(false)}
@@ -79,11 +84,11 @@ export default function DonationStories({locale}:{locale:Locale}){
     <div className="relative h-56 overflow-hidden">
       {stories.map((story,i)=><Image key={story.path} fill alt="" src={story.image}
         sizes="(min-width:1024px) 350px, 100vw" style={{objectPosition:story.position}}
-        className={"object-cover motion-safe:transition-opacity motion-safe:duration-700 "+(i===index?"opacity-100":"opacity-0")}/>)}
-      <div className="absolute inset-0 bg-linear-to-t from-[#06274c] via-transparent to-black/20"/>
-      <p className="absolute left-4 top-4 rounded-full bg-[#061f40]/90 px-3 py-1.5 text-xs font-bold text-white">{t[0]}</p>
+        className={(story.path===wishesPath?"object-contain ":"object-cover ")+"motion-safe:transition-opacity motion-safe:duration-700 "+(i===index?"opacity-100":"opacity-0")}/>)}
+      {stories[index].path!==wishesPath&&<><div className="absolute inset-0 bg-linear-to-t from-[#06274c] via-transparent to-black/20"/>
+      <p className="absolute left-4 top-4 rounded-full bg-[#061f40]/90 px-3 py-1.5 text-xs font-bold text-white">{t[0]}</p></>}
     </div>
-    <div aria-live={running?"off":"polite"} aria-atomic="true" className="relative -mt-3 grid flex-1 px-5 pb-5">
+    <div aria-live={running?"off":"polite"} aria-atomic="true" className="relative mt-3 grid flex-1 px-5 pb-5">
       {stories.map((current,i)=>{
         const [tag,title,description,action]=current[locale];
         return <div key={current.path} aria-hidden={i!==index}
