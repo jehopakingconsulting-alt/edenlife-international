@@ -38,7 +38,7 @@ export function Spotlight({stories,locale}:{stories:Story[];locale:Locale}){
  onTouchEnd={e=>{if(touch.current!==null){const d=e.changedTouches[0].clientX-touch.current;if(Math.abs(d)>55)step(d<0?1:-1)}touch.current=null}}>
  <div className="flex h-full touch-pan-y transition-transform duration-500 ease-out motion-reduce:transition-none" style={{transform:"translateX(-"+index*100+"%)"}} aria-live={play?"off":"polite"}>
  {stories.map((c,i)=><a key={c.key} href={c.url} inert={i!==index} aria-label={c.title} className="group flex w-full min-w-0 shrink-0 flex-col rounded-2xl focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-300">
- <div className="relative min-h-48 flex-1 overflow-hidden sm:min-h-72">
+ <div className={c.key==="voeux-2027"&&locale==="fr"?"relative w-full shrink-0 aspect-[2/1]":"relative min-h-48 flex-1 overflow-hidden sm:min-h-72"}>
  <Image fill unoptimized alt="" src={c.image} referrerPolicy="no-referrer" className={c.key==="voeux-2027"?"object-contain":"object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"} style={{objectPosition:c.image.includes("solaire")?"82% center":c.image.includes("pasteurs")?"70% 36%":"center"}}/>
  {c.key!=="voeux-2027"&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
  </div>

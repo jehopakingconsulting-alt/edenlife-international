@@ -90,8 +90,8 @@ export default async function NewsFeed({locale:l,page=1,full=false}:{locale:Loca
   if(i===0&&carousel)return null;
   const lead=i===0&&page===1;
   return <article key={c.key} id={c.key} className={"min-w-0 scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 shadow-sm "+(lead?"bg-[#062b55] text-white lg:row-span-2":"bg-white")}>
-  <div className={lead?"relative h-full flex flex-col justify-end":"flex h-full flex-col sm:flex-row"}>
-  {c.image&&<a href={c.url||c.image} aria-label={c.title} className={lead?"relative aspect-[16/9] min-h-44 flex-1":"relative aspect-video shrink-0 sm:aspect-auto sm:w-[37%] sm:min-h-44"}>
+  <div className={lead?"relative h-full flex flex-col justify-between":"flex h-full flex-col sm:flex-row"}>
+  {c.image&&<a href={c.url||c.image} aria-label={c.title} className={lead&&c.key===feature.key&&l==="fr"?"relative w-full shrink-0 aspect-[2/1]":lead?"relative aspect-[16/9] min-h-44 flex-1":"relative aspect-video shrink-0 sm:aspect-auto sm:w-[37%] sm:min-h-44"}>
    <Image fill unoptimized alt="" src={c.image} className={c.key===feature.key?"object-contain":"object-cover"} referrerPolicy="no-referrer"/>
    {lead&&c.key!==feature.key&&<div className="absolute inset-0 bg-gradient-to-t from-[#062b55] via-transparent to-transparent"/>}
   </a>}
