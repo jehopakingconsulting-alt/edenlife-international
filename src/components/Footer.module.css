@@ -42,3 +42,26 @@
   .menus h2 { margin-bottom: .375rem; }
   .menus a { display: flex; align-items: center; min-height: 2.75rem; }
 }
+
+@media (max-width: 839px) {
+  .social { width: 100%; min-width: 0; }
+  .social [data-social] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .social [data-social] a {
+    min-width: 0;
+    min-height: 44px;
+    gap: 4px;
+    padding-inline: 2px;
+    font-size: .75rem;
+    line-height: 1.25;
+  }
+  .social [data-social] svg { width: 16px; height: 16px; flex: none; }
+  .social [data-social] span { overflow-wrap: anywhere; }
+  .social [data-social] span span { display: none; }
+}
+@media (max-width: 359px) {
+  .social [data-social] a { flex-direction: column; gap: 2px; }
+}

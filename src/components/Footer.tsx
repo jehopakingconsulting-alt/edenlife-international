@@ -40,7 +40,7 @@ export function Footer(){
  {more.map(([label,path])=><a key={path} href={"/"+l+path} className="block py-2 hover:text-sky-300 hover:underline">{label}</a>)}
  </nav></div></div>
  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-white/20 py-5">
- <div><h2 className={heading}>{f("follow_us")}</h2><SocialLinks/>
+ <div className={styles.social}><h2 className={heading}>{f("follow_us")}</h2><SocialLinks/>
  </div>
  <a className="inline-flex items-center gap-2 font-bold text-sky-200 hover:underline" href={`/${l}#media`}>{t[9]}<ArrowUpRight size={17}/></a>
  </div>

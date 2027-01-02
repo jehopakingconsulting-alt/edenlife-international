@@ -13,7 +13,7 @@ export function SocialLinks(){
  {profiles.map(([name,url,shape])=>{
  const icon=<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">{shape}</svg>;
  const style="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-3 text-sm";
- return <a key={name} href={url} target="_blank" rel="noopener noreferrer" className={style+" border-sky-300 bg-white font-bold text-blue-950 hover:bg-sky-100 focus-visible:outline-2"}>{icon}{name} ↗</a>;
+ return <a key={name} href={url} target="_blank" rel="noopener noreferrer" className={style+" border-sky-300 bg-white font-bold text-blue-950 hover:bg-sky-100 focus-visible:outline-2"}>{icon}<span>{name}<span aria-hidden="true"> ↗</span></span></a>;
  })}
  </div>
 }
